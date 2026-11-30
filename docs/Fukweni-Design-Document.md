@@ -372,7 +372,7 @@ Build a small, useful first version for one or two denominations, then grow. The
 | Part | Choice | Why |
 | --- | --- | --- |
 | Mobile app | React Native (Expo), Android first | One codebase, most Tanzanian users are on Android |
-| Backend and database | Supabase (PostgreSQL with PostGIS and ltree, auth, storage) or NestJS + PostgreSQL | Tree queries, "near me" and geofence search, phone OTP built in |
+| Backend and database | Express (Node.js) with PostgreSQL (PostGIS, ltree) and Knex migrations | Tree queries, "near me" and geofence search; schema changes always go through backend migrations |
 | Video and audio | YouTube links at first; later Cloudflare Stream or Mux | Avoids big storage and data costs early |
 | Push notifications | Firebase Cloud Messaging | Free, works on Android and iOS |
 | Location / attendance | Background geofencing (expo-location) only during service windows | Battery-friendly, private |
@@ -410,9 +410,9 @@ Build a small, useful first version for one or two denominations, then grow. The
 
 | File | What it is |
 | --- | --- |
-| `fukweni-prototype.html` | Clickable prototype. Double-click to open in Chrome or Edge. Works offline (fonts need internet, otherwise system fonts are used). |
-| `Main.dc.html` | Source of the prototype in Claude Design format (for editing on the Claude canvas). |
-| `Fukweni-Design-Document.md` | This document. |
+| `index.html` | Clickable prototype. Open it in Chrome or Edge. Works offline (fonts need internet, otherwise system fonts are used). |
+| `prototype/Main.dc.html` | Source of the prototype in Claude Design format (for editing on the Claude canvas). |
+| `docs/Fukweni-Design-Document.md` | This document. |
 
 The prototype uses sample data: churches, people, sermons and questions are invented, and only John 3 and Psalm 23 (KJV) have Bible text.
 
