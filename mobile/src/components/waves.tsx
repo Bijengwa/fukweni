@@ -11,6 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { useIsClient } from '@/hooks/use-is-client';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
@@ -61,6 +62,8 @@ function WaveLayer({ color, height, amp, crest, duration, opacity = 1 }: LayerPr
 /** Three moving wave layers for the bottom of the screen. */
 export function MovingWaves({ height = 220 }: { height?: number }) {
   const theme = useTheme();
+  // Waves depend on the screen width, which the web server does not know.
+  if (!useIsClient()) return null;
   return (
     <View pointerEvents="none" style={[styles.bottom, { height }]}>
       <WaveLayer color={theme.wave3} height={height} amp={26} crest={height * 0.25} duration={9000} />
@@ -74,6 +77,7 @@ export function MovingWaves({ height = 220 }: { height?: number }) {
 export function TopWaves({ height = 200 }: { height?: number }) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  if (!useIsClient()) return null;
   return (
     <View pointerEvents="none" style={[styles.top, { height }]}>
       <Svg width={width} height={height} viewBox="0 0 390 250" preserveAspectRatio="none">

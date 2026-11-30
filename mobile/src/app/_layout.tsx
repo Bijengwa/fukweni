@@ -1,11 +1,11 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
-import AppTabs from '@/components/app-tabs';
 import { VerseSplash } from '@/components/verse-splash';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { AuthProvider } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,9 +27,15 @@ export default function RootLayout() {
           border: c.line,
         },
       }}>
-      <StatusBar style="auto" />
-      <AppTabs />
-      <VerseSplash />
+      <AuthProvider>
+        <StatusBar style="auto" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          {/* Login opens over the app, so people can browse first and log in when needed. */}
+          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+        </Stack>
+        <VerseSplash />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

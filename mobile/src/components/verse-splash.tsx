@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -15,7 +15,7 @@ import { FukweniLogo } from '@/components/fukweni-logo';
 import { ThemedText } from '@/components/themed-text';
 import { MovingWaves } from '@/components/waves';
 import { Fonts, Spacing } from '@/constants/theme';
-import { randomVerse } from '@/constants/verses';
+import { randomVerse, verseOfTheDay } from '@/constants/verses';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -30,7 +30,8 @@ const FADE_MS = 500;
 export function VerseSplash() {
   const theme = useTheme();
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  const [verse] = useState(randomVerse);
+  // A new verse each launch on phones. On web the page is rendered on the server first, so use one per day.
+  const [verse] = useState(() => (Platform.OS === 'web' ? verseOfTheDay() : randomVerse()));
   const [visible, setVisible] = useState(true);
   const opacity = useSharedValue(1);
 
