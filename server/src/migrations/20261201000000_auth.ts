@@ -16,7 +16,7 @@ export async function up(knex: Knex): Promise<void> {
     t.string('name', 120);
     t.string('language', 2).notNullable().defaultTo('sw');
     t.boolean('is_platform_admin').notNullable().defaultTo(false); // Fukweni staff
-    t.timestamp('last_login_at', { useTz: true });
+    t.timestamp('last_login_at', { useTz: true }); // last login or token refresh (last activity)
     t.timestamp('locked_at', { useTz: true }); // blocked from login (e.g. number recycled to someone else)
     t.timestamps(true, true);
   });

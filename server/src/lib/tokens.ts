@@ -104,6 +104,8 @@ export async function rotateRefreshToken(db: Knex, token: string): Promise<Rotat
     await trx('sessions')
       .where({ id: s.id })
       .update({ refresh_token_hash: sha256(secret), last_seen_at: trx.fn.now() });
+    // Using the app counts as activity, so a person who stays logged in is not treated as dormant.
+    await trx('users').where({ id: s.user_id }).update({ last_login_at: trx.fn.now() });
     return {
       ok: true,
       userId: s.user_id,

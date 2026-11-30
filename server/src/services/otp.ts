@@ -82,7 +82,14 @@ export async function requestOtp(db: Knex, sms: SmsSender, a: RequestArgs): Prom
 
   // Swahili first, then English. Kept under 160 characters (one SMS).
   const minutes = Math.round(o.ttlSeconds / 60);
-  await sms.send(a.phone, `Fukweni: ${code} ni namba yako ya siri. Usimpe mtu. / Your code, do not share it. Valid ${minutes} min.`);
+  try {
+    await sms.send(a.phone, `Fukweni: ${code} ni namba yako ya siri. Usimpe mtu. / Your code, do not share it. Valid ${minutes} min.`);
+  } catch (err) {
+    console.error(err);
+    throw new ApiError(502, 'sms_failed', 'We could not send the SMS. Please try again in a minute.', {
+      retryAfterSeconds: o.resendCooldownSeconds,
+    });
+  }
 
   return { cooldownSeconds: o.resendCooldownSeconds, expiresInSeconds: o.ttlSeconds };
 }

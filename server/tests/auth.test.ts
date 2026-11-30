@@ -271,6 +271,14 @@ describe('recycled numbers', () => {
     expect((await api().get('/me').set(old.auth)).status).toBe(401);
   });
 
+  it('staying logged in (token refresh) counts as activity', async () => {
+    const s = await dormantUser('Datius Daniel Damian');
+    const r = await api().post('/auth/refresh').send({ refreshToken: s.refreshToken });
+    expect(r.status).toBe(200);
+    const again = await login(PHONE); // new phone: OTP is enough
+    expect(again.status).toBe('signed_in');
+  });
+
   it('active numbers log in with OTP only', async () => {
     await login(PHONE);
     const again = await login(PHONE);
@@ -319,5 +327,24 @@ describe('audit log', () => {
     await login(PHONE);
     await expect(db('audit_log').update({ action: 'x' })).rejects.toThrow(/append-only/);
     await expect(db('audit_log').del()).rejects.toThrow(/append-only/);
+  });
+});
+
+describe('SMS failure', () => {
+  it('gives a clear error when the SMS cannot be sent', async () => {
+    const orig = sms.send.bind(sms);
+    sms.send = async () => {
+      throw new Error('provider down');
+    };
+    const errSpy = console.error;
+    console.error = () => {};
+    try {
+      const r = await api().post('/auth/otp/request').send({ phone: PHONE, deviceId: newDevice() });
+      expect(r.status).toBe(502);
+      expect(r.body.error).toBe('sms_failed');
+    } finally {
+      sms.send = orig;
+      console.error = errSpy;
+    }
   });
 });
