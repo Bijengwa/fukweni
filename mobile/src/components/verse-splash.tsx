@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
-  FadeIn,
   FadeInDown,
   useAnimatedStyle,
   useSharedValue,
@@ -17,6 +16,7 @@ import { ThemedText } from '@/components/themed-text';
 import { MovingWaves } from '@/components/waves';
 import { Fonts, Spacing } from '@/constants/theme';
 import { randomVerse } from '@/constants/verses';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
 
 const SHOW_MS = 3600;
@@ -29,6 +29,7 @@ const FADE_MS = 500;
  */
 export function VerseSplash() {
   const theme = useTheme();
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [verse] = useState(randomVerse);
   const [visible, setVisible] = useState(true);
   const opacity = useSharedValue(1);
@@ -62,11 +63,7 @@ export function VerseSplash() {
 
         <View style={styles.center}>
           <Animated.View entering={ZoomIn.duration(600).springify()}>
-            <FukweniLogo size={112} />
-          </Animated.View>
-
-          <Animated.View entering={FadeIn.delay(300).duration(500)}>
-            <ThemedText style={styles.name}>Fukweni</ThemedText>
+            <FukweniLogo size={150} variant="full" on={scheme} />
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(700).duration(700)} style={styles.verseBox}>
@@ -95,8 +92,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
     gap: Spacing.three,
   },
-  name: { fontSize: 34, lineHeight: 40, fontWeight: 700, letterSpacing: -0.5 },
-  verseBox: { alignItems: 'center', maxWidth: 360, gap: Spacing.two, marginTop: Spacing.three },
+  verseBox: { alignItems: 'center', maxWidth: 360, gap: Spacing.two, marginTop: Spacing.two },
   rule: { width: 36, height: 3, borderRadius: 2, marginBottom: Spacing.two },
   verse: { fontSize: 19, lineHeight: 28, fontStyle: 'italic', textAlign: 'center' },
   ref: { fontSize: 13, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' },
