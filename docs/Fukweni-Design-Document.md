@@ -153,6 +153,54 @@ A supervisor role on one TAG district covers every church under it. An independe
 - Supervisors see **reports**, not private member data, unless the church shares it.
 - **Church accounts are run by people.** Leaders post for the church from their own login ("Post as: me / AGAPE Kunduchi"). The post shows on the church page, and the app logs which leader posted it. A post can be a **collaboration** (e.g. "AGAPE Kunduchi with Pastor Kiyeji") and shows on both pages.
 
+## Accounts and login
+
+**Only people log in.** There is one kind of login: a Person, with a phone number and an OTP code. Churches and organizations have no password of their own. They are run by people who hold a role on them (see Roles above). This means:
+
+- When a pastor leaves, their role is removed. No shared password to reset.
+- Every action taken "as" a church or organization records the real person who did it.
+- One person (for example an overseer) manages many churches from one login.
+
+**Decisions**
+
+| Question | Decision |
+| --- | --- |
+| Browse without logging in | Yes. Bible and Churches near me work without an account. Login is asked only to post, ask, follow, join, give or check in. |
+| Login methods | Phone number + OTP only for the MVP. Google sign-in can come later. |
+| Who can register a church | Pilot: invite-only (AGAPE, TAG). Later: anyone can register; the church stays pending until verified, once there is a team to do the verifying. |
+
+**Flows**
+
+1. **Sign up:** phone number → OTP → name and language → pick your church (can skip) → Mwanzo.
+2. **Register a church** (from Profile): name, location pin, service times, denomination or "Independent". The person who registers becomes church admin. The church is pending until verified by its supervisor or org admin, or by Fukweni if independent. Pending churches work, but with no badge and no giving.
+3. **Register an organization:** a national office person sends details and a registration certificate (RITA / Registrar of Societies). Fukweni verifies, and that person becomes org admin. They then set up levels and invite people.
+4. **Invites by phone number:** admins give roles by phone number. If the person has no account yet, the invite waits for them. Invites expire after **14 days** and admins can cancel them.
+5. **Profile switcher:** Profile shows "Me" and every church or organization the person has a role on. Choosing one opens its dashboard and sets "Post as".
+
+**Security rules** (all enforced in the backend, not only in the app)
+
+| Area | Rule |
+| --- | --- |
+| OTP cost and abuse | Rate limits per phone, per device and per IP. A cooldown before "resend code" and a daily cap per phone, so bots cannot burn the SMS budget. |
+| OTP guessing | Codes are stored hashed and expire after 5 minutes. After about 5 wrong tries the code is dead and the user must request a new one. |
+| Recycled numbers | Carriers give inactive numbers to new people. If a number has not logged in for a long time, OTP alone is not enough: also ask for the account's name, or require confirmation from an existing admin of any church or organization the account holds a role on. |
+| New devices | Each phone has its own session. A new phone needs a new OTP. Users can see and log out their other devices in Settings. |
+| Phone number change | OTP on both the old and the new number, or a support check. |
+| Two-admin rule | Every church and organization should have at least 2 admins. The backend blocks removing or demoting the last admin. |
+| Audit log | A real `audit_log` table records who did what, as which church or organization, and when: posts made "as" a church, role changes, invites, approvals and verifications. |
+| Giving | Only verified churches can receive money. Changing the payout number needs approval from a second admin. |
+
+**Data model additions**
+
+| Table | Key fields | Notes |
+| --- | --- | --- |
+| `otp_codes` | phone, code_hash, expires_at, attempts, device_id, ip | Hashed; dead after ~5 wrong attempts |
+| `otp_limits` | key (phone / device / ip), window, count | Rate limits and daily caps |
+| `sessions` | user_id, device_id, refresh_token_hash, last_seen_at, revoked_at | One per device; refresh token kept in `expo-secure-store` on the phone |
+| `invites` | phone, unit_id, role, invited_by, expires_at, cancelled_at, accepted_at | Expire after 14 days |
+| `audit_log` | actor_user_id, as_unit_id, action, target, details, created_at | Who did what, as whom, when |
+| `users.last_login_at` | | Used for the recycled-number check |
+
 ## App tabs
 
 The app has five bottom tabs: **Mwanzo (Home), Bible, Q/A, Churches, Profile.** The design uses frosted-glass bars over soft beach waves, and supports **light and dark mode**.

@@ -9,6 +9,7 @@ Fukweni ("at the coast") is a mobile Christian social app for Tanzania: sermons,
 | `index.html` | Clickable app prototype. Open it in Chrome or Edge, or enable GitHub Pages to view it online. |
 | `docs/Fukweni-Design-Document.md` | Full design document: research, account model, tabs, Bible, church tools, data model, build phases, decisions. |
 | `prototype/Main.dc.html` | Prototype source in Claude Design format. |
+| `mobile/` | The real app (Expo / React Native). See `mobile/README.md`. |
 
 ## The app in short
 
