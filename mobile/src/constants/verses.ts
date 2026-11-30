@@ -19,3 +19,9 @@ export const SplashVerses: Verse[] = [
 export function randomVerse(): Verse {
   return SplashVerses[Math.floor(Math.random() * SplashVerses.length)];
 }
+
+/** Same verse for the whole day (UTC). Used on web, where the server and browser must agree. */
+export function verseOfTheDay(date = new Date()): Verse {
+  const day = Math.floor(date.getTime() / 86400_000);
+  return SplashVerses[day % SplashVerses.length];
+}

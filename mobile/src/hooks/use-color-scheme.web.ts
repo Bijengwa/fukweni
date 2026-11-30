@@ -1,21 +1,13 @@
-import { useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
 
+import { useIsClient } from './use-is-client';
+
 /**
- * To support static rendering, this value needs to be re-calculated on the client side for web
+ * Web is rendered on the server first, where the colour scheme is unknown.
+ * Use 'light' for that first render, then the real value once running in the browser.
  */
 export function useColorScheme() {
-  const [hasHydrated, setHasHydrated] = useState(false);
-
-  useEffect(() => {
-    setHasHydrated(true);
-  }, []);
-
+  const client = useIsClient();
   const colorScheme = useRNColorScheme();
-
-  if (hasHydrated) {
-    return colorScheme;
-  }
-
-  return 'light';
+  return client ? colorScheme : 'light';
 }

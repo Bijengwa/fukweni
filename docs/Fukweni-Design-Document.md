@@ -183,7 +183,7 @@ A supervisor role on one TAG district covers every church under it. An independe
 | --- | --- |
 | OTP cost and abuse | Rate limits per phone, per device and per IP. A cooldown before "resend code" and a daily cap per phone, so bots cannot burn the SMS budget. |
 | OTP guessing | Codes are stored hashed and expire after 5 minutes. After about 5 wrong tries the code is dead and the user must request a new one. |
-| Recycled numbers | Carriers give inactive numbers to new people. If a number has not logged in for a long time, OTP alone is not enough: also ask for the account's name, or require confirmation from an existing admin of any church or organization the account holds a role on. |
+| Recycled numbers | Carriers give inactive numbers to new people. If a number has not logged in for 180 days, OTP alone is not enough: the person must also type the account's name. Or they choose "this number is new to me": the old account is detached from the number and locked, a fresh account is made, and no roles pass to the new owner (church admins invite the real person again). |
 | New devices | Each phone has its own session. A new phone needs a new OTP. Users can see and log out their other devices in Settings. |
 | Phone number change | OTP on both the old and the new number, or a support check. |
 | Two-admin rule | Every church and organization should have at least 2 admins. The backend blocks removing or demoting the last admin. |
@@ -194,12 +194,12 @@ A supervisor role on one TAG district covers every church under it. An independe
 
 | Table | Key fields | Notes |
 | --- | --- | --- |
-| `otp_codes` | phone, code_hash, expires_at, attempts, device_id, ip | Hashed; dead after ~5 wrong attempts |
-| `otp_limits` | key (phone / device / ip), window, count | Rate limits and daily caps |
+| `otp_codes` | phone, purpose, code_hash, expires_at, attempts, device_id, ip | Hashed; dead after 5 wrong attempts. Rate limits are counted from this table (per phone, device and IP). |
+| `identity_challenges` | user_id, token_hash, attempts, expires_at | The name check for dormant numbers; 3 tries |
 | `sessions` | user_id, device_id, refresh_token_hash, last_seen_at, revoked_at | One per device; refresh token kept in `expo-secure-store` on the phone |
 | `invites` | phone, unit_id, role, invited_by, expires_at, cancelled_at, accepted_at | Expire after 14 days |
 | `audit_log` | actor_user_id, as_unit_id, action, target, details, created_at | Who did what, as whom, when |
-| `users.last_login_at` | | Used for the recycled-number check |
+| `users.last_login_at`, `users.previous_phone`, `users.locked_at` | | Recycled-number check and detached accounts |
 
 ## App tabs
 
