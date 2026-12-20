@@ -7,6 +7,7 @@ import { useT } from '@/auth/i18n';
 import { Icon, usePalette } from '@/auth/kit';
 import { BOOKS, bookOf, verseLabel } from './books';
 import { searchBible } from './data';
+import { doneDays, planOf } from './plans';
 import { useBibleData } from './store';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -96,6 +97,13 @@ export function BibleHome() {
                 <Text style={{ color: p.onTeal, fontSize: 20, fontWeight: '800' }}>{bookOf('JHN')![lang]} 1</Text>
               </Pressable>
             )}
+            <Pressable onPress={() => router.push('/plans' as never)} accessibilityRole="button" style={{ backgroundColor: p.card, borderRadius: 14, borderWidth: 1, borderColor: p.line, minHeight: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: p.text }}>{L('Reading plans', 'Mipango ya kusoma')}</Text>
+                <Text style={{ fontSize: 13, color: p.text2 }}>{data.plan && planOf(data.plan.id) ? `${planOf(data.plan.id)![lang]} · ${doneDays(planOf(data.plan.id)!, data.read)}/${planOf(data.plan.id)!.days.length}` : L('Read a little each day', 'Soma kidogo kila siku')}</Text>
+              </View>
+              <Icon name="chevron" size={16} color={p.text2} />
+            </Pressable>
             <Text style={{ color: p.text2, fontSize: 13, paddingHorizontal: 4 }}>
               {L(`${readCount} chapters read`, `Sura ${readCount} zimesomwa`)} · {Object.keys(data.highlights).length} {L('highlights', 'alama')} · {Object.keys(data.notes).length} {L('notes', 'maelezo')}
             </Text>

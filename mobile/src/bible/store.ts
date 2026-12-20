@@ -9,6 +9,7 @@ export type BibleData = {
   notes: Record<string, string>;
   read: Record<string, string>; // "PSA.23" -> ISO date
   last?: { code: string; chapter: number };
+  plan?: { id: string; start: string }; // the reading plan you picked, and the day you began
 };
 const KEY = 'fukweni.bible.v1';
 const EMPTY: BibleData = { highlights: {}, notes: {}, read: {} };
@@ -63,6 +64,12 @@ export function useBibleData() {
         const read = { ...d.read };
         delete read[chapterKey];
         return { ...d, read };
+      }),
+    startPlan: (id: string) => update((d) => ({ ...d, plan: { id, start: new Date().toISOString().slice(0, 10) } })),
+    stopPlan: () =>
+      update((d) => {
+        const { plan: _plan, ...rest } = d;
+        return rest;
       }),
     setLast: (code: string, chapter: number) => update((d) => ({ ...d, last: { code, chapter } })),
   };
