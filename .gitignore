@@ -18,3 +18,22 @@ npm-debug.log*
 # Local backups
 *.bak
 *.bak-ports
+
+# Keys and certificates
+*.pem
+*.key
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+
+# Local data, builds, backups
+dump.rdb
+dist/
+.expo/
+web-build/
+_backup/
+_to_delete/
+_sync.tgz
+*.tgz
+mobile/.claude/

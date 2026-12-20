@@ -26,6 +26,7 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-location", { "locationWhenInUsePermission": "Fukweni uses your location only to show churches near you. It is not saved." }],
       [
         "expo-splash-screen",
         {
