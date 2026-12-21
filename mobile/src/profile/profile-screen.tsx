@@ -9,7 +9,7 @@ import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
 import { useBibleData } from '@/bible/store';
 import { timeAgo } from '@/feed/types';
-import { Banner, Chevron, GearIcon, Group, ICON, PIcon, RoundIcon, Row } from './parts';
+import { Banner, Chevron, GearIcon, Group, ICON, PIcon, RoundIcon, Row, useOnTop } from './parts';
 import { initialsOf, SERIF, useTokens } from './tokens';
 
 type MyPost = { id: string; kind: string; title: string | null; body: string; at: string; amens: number; comments: number };
@@ -36,6 +36,7 @@ function streakOf(read: Record<string, string>): number {
 
 /** Signed out: the prototype's "Sign in to see your profile" screen. */
 export function GuestProfile() {
+  const onTop = useOnTop();
   const t = useTokens();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -50,11 +51,11 @@ export function GuestProfile() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         <Banner>
-          <View style={{ position: 'absolute', right: 10, top: insets.top + 6 }}>
+          {onTop ? (<View style={{ position: 'absolute', right: 10, top: insets.top + 6 }}>
             <RoundIcon label={L('Settings', 'Mipangilio')} onPress={() => router.push('/settings' as never)}>
               <GearIcon />
             </RoundIcon>
-          </View>
+          </View>) : null}
         </Banner>
         <View style={{ alignItems: 'center', paddingHorizontal: 24, paddingBottom: 20 }}>
           <View style={{ width: 88, height: 88, marginTop: -44 }}>
@@ -95,6 +96,7 @@ export function GuestProfile() {
 
 /** Signed in: banner, avatar, name, phone reminder, bio, three numbers, my churches, my posts. */
 export function MyProfile() {
+  const onTop = useOnTop();
   const t = useTokens();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -132,11 +134,11 @@ export function MyProfile() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 110 }}>
         <Banner>
-          <View style={{ position: 'absolute', right: 10, top: insets.top + 6, flexDirection: 'row', gap: 8 }}>
+          {onTop ? (<View style={{ position: 'absolute', right: 10, top: insets.top + 6, flexDirection: 'row', gap: 8 }}>
             <RoundIcon label={L('Settings', 'Mipangilio')} onPress={() => router.push('/settings' as never)}>
               <GearIcon />
             </RoundIcon>
-          </View>
+          </View>) : null}
         </Banner>
         <View style={{ paddingHorizontal: 14, paddingBottom: 12, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -44 }}>

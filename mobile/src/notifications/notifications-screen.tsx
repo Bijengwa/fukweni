@@ -7,7 +7,7 @@ import { useT } from '@/auth/i18n';
 import { Page } from '@/profile/settings';
 import { useTokens } from '@/profile/tokens';
 
-type Item = { id: string; kind: 'comment' | 'answer' | 'join_approved' | 'join_declined'; targetType: 'post' | 'question' | 'unit'; targetId: string; name: string | null; actor: { username: string; name: string | null } | null; read: boolean; at: string };
+type Item = { id: string; kind: 'comment' | 'answer' | 'join_approved' | 'join_declined' | 'mention'; targetType: 'post' | 'question' | 'unit'; targetId: string; name: string | null; actor: { username: string; name: string | null } | null; read: boolean; at: string };
 
 function ago(iso: string, lang: 'en' | 'sw') {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
@@ -42,6 +42,7 @@ export function NotificationsScreen() {
     switch (i.kind) {
       case 'comment': return L(`${who(i)} commented on your post.`, `${who(i)} ametoa maoni kwenye chapisho lako.`);
       case 'answer': return L(`${who(i)} answered your question.`, `${who(i)} amejibu swali lako.`);
+      case 'mention': return L(`${who(i)} mentioned you in a post.`, `${who(i)} amekutaja kwenye chapisho.`);
       case 'join_approved': return L(`${i.name ?? 'The church'} accepted your request to join.`, `${i.name ?? 'Kanisa'} limekubali ombi lako la kujiunga.`);
       default: return L(`${i.name ?? 'The church'} did not accept your request to join.`, `${i.name ?? 'Kanisa'} halikukubali ombi lako la kujiunga.`);
     }

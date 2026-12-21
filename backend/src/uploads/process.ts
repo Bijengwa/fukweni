@@ -103,8 +103,8 @@ export const abandonAfterMs = (deps: Deps) => (deps.config.UPLOAD_URL_TTL_S + 15
  * For the scheduled job: give up uploads that never arrived, retry everything still waiting, and delete files that
  * waited more than 7 days (R2: 1 day, the bucket's own clean-up rule).
  */
-export async function rescanAll(deps: Deps): Promise<{ ready: number; rejected: number; waiting: number; expired: number; abandoned: number }> {
-  const out = { ready: 0, rejected: 0, waiting: 0, expired: 0, abandoned: 0 };
+export async function rescanAll(deps: Deps): Promise<{ ready: number; rejected: number; waiting: number; expired: number; abandoned: number; removed: number }> {
+  const out = { ready: 0, rejected: 0, waiting: 0, expired: 0, abandoned: 0, removed: await removeDeletedFiles(deps) };
   const now = Date.now();
   const unfinished = await deps.db('media_assets').where({ status: 'uploading', storage: 'r2' }).where('created_at', '<', new Date(now - abandonAfterMs(deps))).select('id');
   for (const u of unfinished) {
@@ -130,4 +130,41 @@ export async function rescanAll(deps: Deps): Promise<{ ready: number; rejected: 
     else out.waiting += 1;
   }
   return out;
+}
+
+/**
+ * Files nobody should keep any more, deleted from storage (R2 or disk) and marked "removed":
+ *  - files on posts deleted more than 10 minutes ago (after the undo window),
+ *  - files of accounts whose deletion is 29+ days old, one day before the daily clean-up removes the account itself
+ *    (the account's rows go then, so the files must go first).
+ * Returns how many files were removed. A file that cannot be deleted now is left for the next run.
+ */
+export async function removeDeletedFiles(deps: Deps): Promise<number> {
+  const onDeletedPosts = deps.db('post_media').join('posts', 'posts.id', 'post_media.post_id')
+    .whereNotNull('posts.deleted_at').whereRaw("posts.deleted_at < now() - interval '10 minutes'").select('post_media.media_id');
+  const ofDeletedAccounts = deps.db('users').where({ status: 'deleted' })
+    .whereRaw("deletion_requested_at < now() - interval '29 days'").select('id');
+  const rows = await deps.db('media_assets').whereNot('status', 'removed')
+    .where((q) => q.whereIn('id', onDeletedPosts).orWhereIn('uploader_id', ofDeletedAccounts))
+    .limit(500).select('id', 'storage', 'storage_key');
+  let n = 0;
+  for (const m of rows) {
+    try {
+      if (m.storage === 'r2') {
+        if (!deps.objectStore) continue;
+        if (m.storage_key) await deps.objectStore.delete(m.storage_key as string);
+        await deps.objectStore.delete(quarantineKey(m.id));
+      } else {
+        const ext = String(m.storage_key ?? '').split('.').pop() || 'bin';
+        const p = paths(deps.config, m.id, ext);
+        await unlinkQuiet(p.ready);
+        await unlinkQuiet(p.quarantine);
+      }
+      await deps.db('media_assets').where({ id: m.id }).update({ status: 'removed' });
+      n += 1;
+    } catch {
+      // storage unreachable: try again next run
+    }
+  }
+  return n;
 }

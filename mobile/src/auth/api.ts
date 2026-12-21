@@ -181,6 +181,79 @@ export async function uploadImage(uri: string): Promise<{ id: string; status: 'r
   return { id: data.id, status: data.status === 'ready' ? 'ready' : 'checking', url: data.url };
 }
 
+export type MediaKind = 'image' | 'video' | 'audio';
+export type UploadResult = { id: string; status: 'ready' | 'checking' };
+export type UploadHandle = { promise: Promise<UploadResult>; cancel: () => void };
+
+/** What the server allows: uploads on or off, and whether files go straight to storage (R2) with an upload link. */
+export function uploadStatus(): Promise<{ enabled: boolean; direct?: boolean }> {
+  return api('/v1/uploads/status', { auth: false });
+}
+
+/** Headers a video or sound player needs to open your own files (files on public posts need none). */
+export async function mediaHeaders(): Promise<Record<string, string>> {
+  if (!accessToken || Date.now() > accessExpiresAt) await refresh();
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+}
+
+/**
+ * Send one picture, video or sound file straight to storage:
+ *  1. ask the server for an upload link (it checks you may upload, and the size),
+ *  2. send the file to that link, with progress,
+ *  3. tell the server it has arrived. The server then checks the real type, removes hidden data from pictures and
+ *     scans for viruses. "checking" means the scan is still waiting: the file cannot be used yet.
+ * cancel() stops the sending and lets the server forget the file.
+ */
+export function uploadMedia(file: { uri: string; kind: MediaKind }, onProgress: (fraction: number) => void): UploadHandle {
+  let xhr: XMLHttpRequest | null = null;
+  let cancelled = false;
+  let mediaId: string | null = null;
+  const stop = () => new ApiError(0, 'cancelled', 'Cancelled.');
+  const promise = (async (): Promise<UploadResult> => {
+    let blob: Blob;
+    try {
+      blob = await (await fetch(file.uri)).blob();
+    } catch {
+      throw new ApiError(0, 'file_unreadable', 'We could not read this file. Choose another one.');
+    }
+    if (cancelled) throw stop();
+    const intent = await api<{ id: string; upload: { method: string; url: string; headers: Record<string, string> } }>('/v1/media/upload-intents', { body: { kind: file.kind, size: blob.size } });
+    mediaId = intent.id;
+    if (cancelled) throw stop();
+    await new Promise<void>((resolve, reject) => {
+      const req = new XMLHttpRequest();
+      xhr = req;
+      req.open(intent.upload.method, intent.upload.url);
+      for (const [k, v] of Object.entries(intent.upload.headers)) req.setRequestHeader(k, v);
+      req.upload.onprogress = (e) => { if (e.lengthComputable && e.total > 0) onProgress(Math.min(0.95, (e.loaded / e.total) * 0.95)); };
+      req.onload = () => (req.status >= 200 && req.status < 300 ? resolve() : reject(new ApiError(req.status, 'upload_failed', 'The file could not be sent. Try again.')));
+      req.onerror = () => reject(new ApiError(0, 'network', 'No connection. Check your internet and try again.'));
+      req.onabort = () => reject(stop());
+      req.send(blob);
+    });
+    if (cancelled) throw stop();
+    let done: { status: string };
+    try {
+      done = await api<{ status: string }>(`/v1/media/${intent.id}/complete`, { body: {} });
+    } catch (e) {
+      // The file can take a moment to show up in storage: ask once more.
+      if (!(e instanceof ApiError && e.code === 'not_uploaded')) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+      done = await api<{ status: string }>(`/v1/media/${intent.id}/complete`, { body: {} });
+    }
+    onProgress(1);
+    return { id: intent.id, status: done.status === 'ready' ? 'ready' : 'checking' };
+  })();
+  return {
+    promise,
+    cancel() {
+      cancelled = true;
+      (xhr as XMLHttpRequest | null)?.abort();
+      if (mediaId) void api(`/v1/media/${mediaId}`, { method: 'DELETE' }).catch(() => undefined);
+    },
+  };
+}
+
 export function errorText(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 429 && err.retryAfter) return `${err.message} (wait ${Math.ceil(err.retryAfter / 60)} min)`;

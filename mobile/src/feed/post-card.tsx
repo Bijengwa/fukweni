@@ -8,6 +8,8 @@ import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
 import { usePalette } from '@/auth/kit';
 import { ConfirmSheet } from './confirm-sheet';
+import { PostAudio, PostVideo } from './media-player';
+import { RichText } from './rich-text';
 import { KIND_LABEL, timeAgo, type Post } from './types';
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
@@ -114,7 +116,7 @@ export function PostCard({ post, onChange, detail }: { post: Post; onChange: (p:
       </Pressable>
       <Pressable onPress={open} disabled={detail} style={{ gap: 6 }}>
         {post.title ? <Text style={{ fontSize: 17, fontWeight: '700', color: p.text }}>{post.title}</Text> : null}
-        {post.body ? <Text numberOfLines={detail ? undefined : 6} style={{ fontSize: 15, lineHeight: 22, color: p.text }}>{post.body}</Text> : null}
+        {post.body ? <RichText text={post.body} mentions={post.mentions ?? []} numberOfLines={detail ? undefined : 6} style={{ fontSize: 15, lineHeight: 22, color: p.text }} /> : null}
       </Pressable>
       {post.photos?.length ? (
         <Pressable onPress={open} disabled={detail} accessibilityRole="image" accessibilityLabel={L('Photos on this post', 'Picha za chapisho hili')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderRadius: 12, overflow: 'hidden' }}>
@@ -123,6 +125,14 @@ export function PostCard({ post, onChange, detail }: { post: Post; onChange: (p:
           ))}
         </Pressable>
       ) : null}
+      {post.media?.filter((m) => m.kind !== 'image').map((m, _, all) => {
+        // Number videos and sound files separately, and only when there is more than one of that kind.
+        const same = all.filter((x) => x.kind === m.kind);
+        const n = same.length > 1 ? ` ${same.indexOf(m) + 1}` : '';
+        return m.kind === 'video'
+          ? <PostVideo key={m.id} url={m.url} label={L(`Play video${n}`, `Cheza video${n}`)} />
+          : <PostAudio key={m.id} url={m.url} label={L(`Listen${n}`, `Sikiliza${n}`)} />;
+      })}
       {s ? (
         <View style={{ gap: 6, borderRadius: 12, backgroundColor: p.sea1, padding: 10 }}>
           {s.preacher ? <Text style={{ fontSize: 13, color: p.text2 }}>{L('Preacher', 'Mhubiri')}: {s.preacher}</Text> : null}

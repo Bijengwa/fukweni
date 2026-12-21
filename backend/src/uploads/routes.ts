@@ -71,7 +71,15 @@ export function uploadRoutes(deps: Deps): Router {
   // The app asks this to decide whether to show the photo button.
   r.get('/uploads/status', (_req, res) => {
     // direct = the app sends files straight to storage with an upload link (POST /media/upload-intents).
-    res.json({ enabled: deps.config.UPLOADS_ENABLED === 'on', kinds: ['image'], maxMb: { image: 8 }, direct: deps.config.UPLOADS_ENABLED === 'on' && !!deps.objectStore });
+    const direct = deps.config.UPLOADS_ENABLED === 'on' && !!deps.objectStore;
+    const mb = (k: Kind) => Math.floor(MAX_BYTES[k] / 1048576);
+    res.json({
+      enabled: deps.config.UPLOADS_ENABLED === 'on',
+      direct,
+      // With direct uploads, posts can also carry video and sound.
+      kinds: direct ? ['image', 'video', 'audio'] : ['image'],
+      maxMb: direct ? { image: mb('image'), video: mb('video'), audio: mb('audio') } : { image: mb('image') },
+    });
   });
 
   // ---- Direct uploads to R2 ----
@@ -183,6 +191,22 @@ export function uploadRoutes(deps: Deps): Router {
     res.setHeader('Cross-Origin-Resource-Policy', isPublic ? 'cross-origin' : 'same-site');
     res.setHeader('Cache-Control', isPublic ? 'public, max-age=3600' : 'private, max-age=3600');
     res.setHeader('Content-Disposition', m.kind === 'document' ? `attachment; filename="file-${id}.pdf"` : 'inline');
+    // Video and sound players ask for parts of the file ("Range"); iPhones will not play a video without this.
+    res.setHeader('Accept-Ranges', 'bytes');
+    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    if (range && (range[1] || range[2])) {
+      const size = bytes.length;
+      let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+      start = Math.max(0, start);
+      end = Math.min(end, size - 1);
+      if (start > end || start >= size) {
+        res.setHeader('Content-Range', `bytes */${size}`);
+        return void res.status(416).end();
+      }
+      res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${size}`);
+      return void res.send(bytes.subarray(start, end + 1));
+    }
     res.send(bytes);
   });
 

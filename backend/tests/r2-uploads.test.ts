@@ -36,7 +36,7 @@ async function newUser(email: string, phone: string, birthDate = '1990-03-10') {
   const r = await request(ctx.app).post('/v1/auth/signup').set('X-Device-Id', newDeviceId()).send({ email, phone, password: 'mvua inanyesha leo 7', birthDate, acceptTerms: true, policyVersion: ctx.deps.config.POLICY_VERSION });
   await request(ctx.app).post('/v1/auth/verify-contact/confirm').set('Authorization', `Bearer ${r.body.accessToken}`).send({ requestId: r.body.verify.requestId, code: lastEmailCode(ctx) });
   const s = await request(ctx.app).post('/v1/auth/password/sign-in').set('X-Device-Id', newDeviceId()).send({ identifier: email, password: 'mvua inanyesha leo 7' });
-  return { token: s.body.accessToken as string };
+  return { token: s.body.accessToken as string, id: r.body.user.id as string };
 }
 const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
 const intent = (t: string, kind: string, size: number) => request(ctx.app).post('/v1/media/upload-intents').set(auth(t)).send({ kind, size });
@@ -198,5 +198,55 @@ describe('direct uploads to R2', () => {
     const open = await request(ctx.app).get(p.photos[0].url); // public post: anyone can see its photos
     expect(open.status).toBe(200);
     expect(open.headers['content-type']).toBe('image/png');
+
+
+    // One post with pictures, a video and sound, in the order chosen.
+    const mixed = await mine(owner.token, [v.body.id, s.body.id]);
+    expect(mixed.status).toBe(201);
+    const feed2 = await request(ctx.app).get('/v1/feed');
+    const m = feed2.body.posts.find((x: { id: string }) => x.id === mixed.body.id);
+    expect(m.kind).toBe('video');
+    expect(m.media.map((x: { id: string; kind: string }) => [x.id, x.kind])).toEqual([[v.body.id, 'video'], [s.body.id, 'audio']]);
+    expect(m.photos).toEqual([]);
+    const first = feed2.body.posts.find((x: { id: string }) => x.id === post.body.id);
+    expect(first.media.map((x: { kind: string }) => x.kind)).toEqual(['image', 'image']);
+
+    // Video players ask for parts of the file.
+    const part = await request(ctx.app).get(`/v1/media/${v.body.id}`).set('Range', 'bytes=0-9');
+    expect(part.status).toBe(206);
+    expect(part.headers['content-range']).toMatch(/^bytes 0-9\/\d+$/);
+    expect(Buffer.from(part.body).length).toBe(10);
+    expect((await request(ctx.app).get(`/v1/media/${v.body.id}`).set('Range', 'bytes=999999-')).status).toBe(416);
+
+    // A PDF is not post media, and a post holds at most 10 files.
+    const doc = await upload(owner.token, 'document', Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n'));
+    expect(doc.status).toBe(201);
+    expect((await mine(owner.token, [doc.body.id])).status).toBe(422);
+    expect((await mine(owner.token, Array.from({ length: 11 }, () => doc.body.id))).status).toBe(400);
+  });
+
+  it('deletes the stored files of a deleted post after the undo window, and of a deleted account before it is removed', async () => {
+    const a = await newUser('picha@example.com', '+255712000801');
+    const b = await newUser('video@example.com', '+255712000802');
+    const pa = await upload(a.token, 'image', png());
+    const pb = await upload(b.token, 'video', mp4());
+    const keyA = (await ctx.deps.db('media_assets').where({ id: pa.body.id }).first('storage_key')).storage_key;
+    const keyB = (await ctx.deps.db('media_assets').where({ id: pb.body.id }).first('storage_key')).storage_key;
+    const post = await request(ctx.app).post('/v1/posts').set(auth(a.token)).send({ body: 'Picha ya leo', mediaIds: [pa.body.id] });
+    expect(post.status).toBe(201);
+
+    // Within the undo window the file stays.
+    expect((await request(ctx.app).delete(`/v1/posts/${post.body.id}`).set(auth(a.token))).status).toBe(204);
+    expect((await rescanAll(ctx.deps)).removed).toBe(0);
+    expect(store.files.has(keyA)).toBe(true);
+
+    // After it, and for an account deleted 29+ days ago, the files are deleted from storage.
+    await ctx.deps.db('posts').where({ id: post.body.id }).update({ deleted_at: new Date(Date.now() - 11 * 60_000) });
+    await ctx.deps.db('users').where({ id: b.id }).update({ status: 'deleted', deletion_requested_at: new Date(Date.now() - 29.5 * 86400_000) });
+    expect((await rescanAll(ctx.deps)).removed).toBe(2);
+    expect(store.files.has(keyA)).toBe(false);
+    expect(store.files.has(keyB)).toBe(false);
+    expect((await ctx.deps.db('media_assets').whereIn('id', [pa.body.id, pb.body.id]).select('status')).map((r) => r.status)).toEqual(['removed', 'removed']);
+    expect((await request(ctx.app).get(`/v1/media/${pa.body.id}`)).status).toBe(404);
   });
 });

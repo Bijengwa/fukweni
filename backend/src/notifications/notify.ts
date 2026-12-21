@@ -1,6 +1,6 @@
 import type { Knex } from 'knex';
 
-export type NotifyKind = 'comment' | 'answer' | 'join_approved' | 'join_declined';
+export type NotifyKind = 'comment' | 'answer' | 'join_approved' | 'join_declined' | 'mention';
 
 /**
  * Save a notification for one person. It never tells anyone about their own action,

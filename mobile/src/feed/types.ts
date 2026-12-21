@@ -1,10 +1,14 @@
 export type Post = {
   id: string;
-  kind: 'text' | 'photo' | 'testimony' | 'prayer_request' | 'devotion' | 'sermon' | 'announcement' | 'event';
+  kind: 'text' | 'photo' | 'video' | 'testimony' | 'prayer_request' | 'devotion' | 'sermon' | 'announcement' | 'event' | 'celebration' | 'condolence';
   title: string | null;
   body: string | null;
   verses: string[];
   photos: { id: string; url: string }[];
+  /** Everything on the post in order: pictures, videos and sound. Older servers do not send it. */
+  /** Usernames in the text that link to a person (adults only). */
+  mentions?: string[];
+  media?: { id: string; kind: 'image' | 'video' | 'audio'; mime: string; url: string }[];
   amens: number;
   comments: number;
   commentsOn: boolean;
@@ -20,12 +24,15 @@ export type Post = {
 export const KIND_LABEL: Record<Post['kind'], { en: string; sw: string }> = {
   text: { en: 'Post', sw: 'Chapisho' },
   photo: { en: 'Photo', sw: 'Picha' },
+  video: { en: 'Video', sw: 'Video' },
   testimony: { en: 'Testimony', sw: 'Ushuhuda' },
   prayer_request: { en: 'Prayer request', sw: 'Ombi la maombi' },
   devotion: { en: 'Devotion', sw: 'Tafakari' },
   sermon: { en: 'Sermon', sw: 'Mahubiri' },
   announcement: { en: 'Announcement', sw: 'Tangazo' },
   event: { en: 'Event', sw: 'Tukio' },
+  celebration: { en: 'Celebration', sw: 'Shangwe' },
+  condolence: { en: 'Msiba', sw: 'Msiba' },
 };
 
 export function timeAgo(iso: string, lang: 'en' | 'sw' = 'en'): string {

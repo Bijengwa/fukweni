@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -86,3 +87,18 @@ export const ICON = {
   pin2: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
   help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01',
 };
+
+/**
+ * True only while this screen is the one on top. The floating settings button uses it, so it can never
+ * show through a screen opened over Profile (seen on Android: the gear over the New post language switch).
+ */
+export function useOnTop(): boolean {
+  const [on, setOn] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      setOn(true);
+      return () => setOn(false);
+    }, []),
+  );
+  return on;
+}

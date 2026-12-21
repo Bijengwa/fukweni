@@ -7,9 +7,42 @@ import { requireActive, requireAuth } from '../auth/middleware.js';
 import { ADULT_AGE, ageInYears } from '../me/age.js';
 import { toIsoDate } from '../me/dates.js';
 import { notify } from '../notifications/notify.js';
+import { audit } from '../lib/audit.js';
 
 // What an ordinary adult can post. Church-only kinds (sermon, announcement, event) come with the church tools.
 const PERSON_KINDS = ['text', 'photo', 'testimony', 'prayer_request', 'devotion'] as const;
+// What an officer with posting rights can post as their church from the same composer (events keep their own tool).
+const CHURCH_KINDS = ['text', 'devotion', 'announcement', 'celebration', 'condolence'] as const;
+const MAX_TAGS = 10;
+const MAX_MENTIONS = 10;
+
+/** "#Neema" and "#imani_yetu" become "neema" and "imani_yetu". Letters in any language, digits and _ only. */
+export function hashtagsIn(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/(^|[^\p{L}\p{N}_&#])#([\p{L}\p{N}_]{2,40})(?![\p{L}\p{N}_])/gu)) out.add(m[2]!.toLowerCase());
+  return [...out].slice(0, MAX_TAGS);
+}
+
+/** "@amani" and "@amani.m" (a dot at the end of a sentence is not part of the name). Same shape as usernames. */
+export function mentionsIn(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/(^|[^\p{L}\p{N}_@.])@([a-zA-Z0-9_.-]{3,30})/gu)) {
+    const name = m[2]!.replace(/[.-]+$/, '').toLowerCase();
+    if (name.length >= 3) out.add(name);
+  }
+  return [...out].slice(0, MAX_MENTIONS);
+}
+
+/**
+ * People who can be mentioned: active adult accounts with a username, not blocked either way.
+ * Under-18s never appear in suggestions, are never linked, and are never told (their profiles are not public).
+ */
+function mentionable(deps: Deps, viewerId: string) {
+  return deps.db('handles').join('users', 'users.id', 'handles.user_id')
+    .where('users.status', 'active').where('users.account_stage', 'active')
+    .whereNotNull('users.birth_date').whereRaw(`users.birth_date <= (now() - interval '${ADULT_AGE} years')::date`)
+    .whereNotExists(deps.db('blocks').whereRaw('(blocks.blocker_id = users.id AND blocks.blocked_id = ?) OR (blocks.blocker_id = ? AND blocks.blocked_id = users.id)', [viewerId, viewerId]));
+}
 const PAGE = 20;
 const uuid = z.string().uuid();
 
@@ -61,14 +94,23 @@ async function withDelete<T extends { id: string }>(deps: Deps, userId: string |
   return shaped.map((x) => ({ ...x, canDelete: ok.has(x.id) }));
 }
 
-function shape(row: Row, mine: Set<string>, userId?: string, photos: Map<string, { id: string; url: string }[]> = new Map()) {
+type MediaItem = { id: string; kind: 'image' | 'video' | 'audio'; mime: string; url: string };
+
+type Extras = { media: Map<string, MediaItem[]>; mentions: Map<string, string[]> };
+
+function shape(row: Row, mine: Set<string>, userId?: string, extras: Extras = { media: new Map(), mentions: new Map() }) {
+  const items = extras.media.get(row.id) ?? [];
   return {
     id: row.id,
     kind: row.kind,
     title: row.title,
     body: row.body,
     verses: row.scripture_refs,
-    photos: photos.get(row.id) ?? [],
+    // Everything on the post, in order. "photos" (pictures only) stays for older app versions.
+    media: items,
+    photos: items.filter((m) => m.kind === 'image').map((m) => ({ id: m.id, url: m.url })),
+    // Usernames in the text that are real, linkable adults. Anything else stays plain text.
+    mentions: extras.mentions.get(row.id) ?? [],
     amens: row.reaction_count,
     comments: row.comment_count,
     commentsOn: row.comments_enabled,
@@ -92,16 +134,37 @@ function shape(row: Row, mine: Set<string>, userId?: string, photos: Map<string,
   };
 }
 
-/** Photos on posts: only files that passed every check ("ready"). */
-async function photosFor(deps: Deps, ids: string[]): Promise<Map<string, { id: string; url: string }[]>> {
-  const out = new Map<string, { id: string; url: string }[]>();
+/** Files and linked mentions for a page of posts. */
+async function photosFor(deps: Deps, ids: string[]): Promise<Extras> {
+  const [media, mentions] = await Promise.all([mediaFor(deps, ids), mentionsFor(deps, ids)]);
+  return { media, mentions };
+}
+
+/** Mentions saved with each post, still limited to active adults (someone who left or was suspended is no longer linked). */
+async function mentionsFor(deps: Deps, ids: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (ids.length === 0) return out;
+  const rows = await deps.db('post_mentions').join('users', 'users.id', 'post_mentions.user_id').join('handles', 'handles.user_id', 'users.id')
+    .whereIn('post_mentions.post_id', ids).where('users.status', 'active')
+    .whereRaw(`users.birth_date <= (now() - interval '${ADULT_AGE} years')::date`)
+    .select('post_mentions.post_id', 'handles.handle');
+  for (const r of rows) out.set(r.post_id, [...(out.get(r.post_id) ?? []), String(r.handle).toLowerCase()]);
+  return out;
+}
+
+/** Pictures, videos and sound on posts, in order: only files that passed every check ("ready"). */
+async function mediaFor(deps: Deps, ids: string[]): Promise<Map<string, MediaItem[]>> {
+  const out = new Map<string, MediaItem[]>();
   if (ids.length === 0) return out;
   const rows = await deps.db('post_media').join('media_assets', 'media_assets.id', 'post_media.media_id')
     .whereIn('post_media.post_id', ids).where('media_assets.status', 'ready').orderBy('post_media.position')
-    .select('post_media.post_id', 'media_assets.id');
-  for (const r of rows) out.set(r.post_id, [...(out.get(r.post_id) ?? []), { id: r.id, url: `/v1/media/${r.id}` }]);
+    .select('post_media.post_id', 'media_assets.id', 'media_assets.kind', 'media_assets.mime_type');
+  for (const r of rows) out.set(r.post_id, [...(out.get(r.post_id) ?? []), { id: r.id, kind: r.kind, mime: r.mime_type, url: `/v1/media/${r.id}` }]);
   return out;
 }
+
+/** The most files one post can hold, of any mix of pictures, videos and sound. */
+export const MAX_POST_MEDIA = 10;
 
 async function amenedBy(deps: Deps, userId: string | undefined, ids: string[]): Promise<Set<string>> {
   if (!userId || ids.length === 0) return new Set();
@@ -114,9 +177,17 @@ export function socialRoutes(deps: Deps): Router {
 
   // The Mwanzo feed. Open to everyone, newest first. cursor = "<iso time>_<id>" of the last post seen.
   r.get('/feed', async (req, res) => {
-    const q = z.object({ cursor: z.string().max(80).optional(), kind: z.enum(['text', 'testimony', 'prayer_request', 'devotion', 'sermon', 'announcement', 'event']).optional() }).parse(req.query);
+    const q = z.object({
+      cursor: z.string().max(80).optional(),
+      kind: z.enum(['text', 'photo', 'video', 'testimony', 'prayer_request', 'devotion', 'sermon', 'announcement', 'event']).optional(),
+      tag: z.string().trim().regex(/^#?[\p{L}\p{N}_]{2,40}$/u).optional(),
+    }).parse(req.query);
     const query = visiblePosts(deps).select(COLUMNS).orderBy([{ column: 'posts.published_at', order: 'desc' }, { column: 'posts.id', order: 'desc' }]).limit(PAGE + 1);
     if (q.kind) query.where('posts.kind', q.kind);
+    if (q.tag) {
+      query.whereExists(deps.db('post_hashtags').join('hashtags', 'hashtags.id', 'post_hashtags.hashtag_id')
+        .whereRaw('post_hashtags.post_id = posts.id').where('hashtags.tag', q.tag.replace(/^#/, '').toLowerCase()));
+    }
     if (q.cursor) {
       const [at, id] = q.cursor.split('_');
       if (!at || !id || Number.isNaN(Date.parse(at)) || !uuid.safeParse(id).success) throw new HttpError(400, 'bad_cursor', 'Bad page.');
@@ -144,28 +215,50 @@ export function socialRoutes(deps: Deps): Router {
   // New post. Adults only for now: under-18s can read and say Amen, and their own posting comes with the teen safety rules.
   r.post('/posts', requireActive, async (req, res) => {
     const body = z.strictObject({
-      kind: z.enum(PERSON_KINDS).default('text'),
+      kind: z.enum([...new Set([...PERSON_KINDS, ...CHURCH_KINDS])] as [string, ...string[]]).default('text'),
+      // Post as a church you have posting rights in. Left out: post as yourself.
+      asUnitId: uuid.optional(),
       title: z.string().trim().max(120).optional(),
       body: z.string().trim().max(2000).default(''),
       verses: z.array(z.string().regex(/^[A-Z0-9]{3}\.\d{1,3}\.\d{1,3}(-[A-Z0-9]{3}\.\d{1,3}\.\d{1,3})?$/)).max(5).default([]),
-      mediaIds: z.array(uuid).max(4).default([]),
-    }).refine((b) => b.body.length >= 2 || b.mediaIds.length > 0, { message: 'Write a few words or add a photo.', path: ['body'] }).parse(req.body);
+      mediaIds: z.array(uuid).max(MAX_POST_MEDIA).default([]),
+    }).refine((b) => b.body.length >= 2 || b.mediaIds.length > 0, { message: 'Write a few words or add a photo, video or sound.', path: ['body'] }).parse(req.body);
     const user = await deps.db('users').where({ id: req.auth!.userId }).first('birth_date');
     if (!user?.birth_date || ageInYears(toIsoDate(user.birth_date)) < ADULT_AGE) {
       throw new HttpError(403, 'adults_only', 'Posting is for people aged 18 and over for now. You can read, say Amen and comment.');
     }
+    const asUnit = body.asUnitId ?? null;
+    if (asUnit) {
+      const ok = (await deps.db.raw('SELECT has_permission(?, ?, ?) AS ok', [req.auth!.userId, asUnit, 'post.as_unit'])).rows[0]?.ok;
+      if (!ok) throw new HttpError(403, 'forbidden', 'You cannot post for this church.');
+      if (!(CHURCH_KINDS as readonly string[]).includes(body.kind)) throw new HttpError(422, 'bad_kind', 'A church cannot post this kind of post.');
+      await limit(deps, `church:post:${asUnit}`, 30, 86400);
+    } else if (!(PERSON_KINDS as readonly string[]).includes(body.kind)) {
+      throw new HttpError(422, 'bad_kind', 'Only a church can post this kind of post.');
+    }
     await limit(deps, `post:day:${req.auth!.userId}`, 20, 86400);
     const ids = [...new Set(body.mediaIds)];
+    const text = `${body.title ?? ''}\n${body.body}`;
+    const tags = hashtagsIn(text);
+    const wanted = mentionsIn(text);
+    const mentioned: { id: string }[] = wanted.length
+      ? await mentionable(deps, req.auth!.userId).whereIn('handles.handle', wanted).whereNot('users.id', req.auth!.userId).select('users.id')
+      : [];
+    let kinds: string[] = [];
     const id = await deps.db.transaction(async (trx) => {
       if (ids.length) {
-        // Only your own pictures that passed every check, and not already used by another post.
-        const ok = await trx('media_assets').whereIn('id', ids).where({ uploader_id: req.auth!.userId, kind: 'image', status: 'ready' })
-          .whereNotIn('id', trx('post_media').select('media_id')).forUpdate().select('id');
-        if (ok.length !== ids.length) throw new HttpError(422, 'bad_media', 'One of the photos is not ready or is not yours.');
+        // Only your own pictures, videos and sound that passed every check (including the virus scan),
+        // and not already used by another post. PDFs are not post media.
+        const ok = await trx('media_assets').whereIn('id', ids).where({ uploader_id: req.auth!.userId, status: 'ready' }).whereIn('kind', ['image', 'video', 'audio'])
+          .whereNotIn('id', trx('post_media').select('media_id')).forUpdate().select('id', 'kind');
+        if (ok.length !== ids.length) throw new HttpError(422, 'bad_media', 'One of the files is not ready yet or is not yours.');
+        kinds = ok.map((m: { kind: string }) => m.kind);
       }
       const [post] = await trx('posts').insert({
         author_user_id: req.auth!.userId,
-        kind: body.kind === 'text' && ids.length ? 'photo' : body.kind,
+        as_unit_id: asUnit,
+        // A plain post with files is shown as a video post when it has a video, else a photo post when it has pictures.
+        kind: body.kind !== 'text' ? body.kind : kinds.includes('video') ? 'video' : kinds.includes('image') ? 'photo' : 'text',
         title: body.title || null,
         body: body.body || null,
         scripture_refs: body.verses,
@@ -174,8 +267,18 @@ export function socialRoutes(deps: Deps): Router {
         published_at: new Date(),
       }).returning('id');
       if (ids.length) await trx('post_media').insert(ids.map((mediaId, position) => ({ post_id: post.id, media_id: mediaId, position })));
+      if (tags.length) {
+        await trx('hashtags').insert(tags.map((tag) => ({ tag }))).onConflict('tag').ignore();
+        const found = await trx('hashtags').whereIn('tag', tags).select('id');
+        await trx('post_hashtags').insert(found.map((h: { id: string }) => ({ post_id: post.id, hashtag_id: h.id })));
+      }
+      if (mentioned.length) await trx('post_mentions').insert(mentioned.map((m) => ({ post_id: post.id, user_id: m.id })));
       return post.id as string;
     });
+    for (const m of mentioned) {
+      await notify(deps.db, { userId: m.id, kind: 'mention', actorUserId: req.auth!.userId, actorUnitId: asUnit, targetType: 'post', targetId: id });
+    }
+    if (asUnit) await audit(deps.db, req, { actorUserId: req.auth!.userId, action: 'church.post', targetType: 'post', targetId: id, details: { unit: asUnit, kind: body.kind } });
     res.status(201).json({ id });
   });
 
@@ -310,6 +413,41 @@ export function socialRoutes(deps: Deps): Router {
     const photos = await photosFor(deps, page.map((p) => p.id));
     const last = page.at(-1);
     res.json({ posts: await withDelete(deps, req.auth?.userId, page, page.map((p) => shape(p, mine, req.auth?.userId, photos))), next: rows.length > PAGE && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null });
+  });
+
+  // Churches I can post as (I am a member with posting rights). Feeds the "Post as" choice in the composer.
+  r.get('/me/post-as', requireActive, async (req, res) => {
+    const uid = req.auth!.userId;
+    // Churches where I hold an office or am a member; has_permission decides (it also knows roles given higher up).
+    const mine = deps.db('offices').join('office_holders', 'office_holders.office_id', 'offices.id').where('office_holders.user_id', uid).select('offices.unit_id')
+      .union(deps.db('memberships').where({ user_id: uid, status: 'active' }).select('unit_id'));
+    const rows = await deps.db('units').whereIn('units.id', mine).whereNull('units.deleted_at')
+      .whereRaw('has_permission(?, units.id, ?)', [uid, 'post.as_unit']).orderBy('units.name').select('units.id', 'units.name');
+    res.json({ churches: rows });
+  });
+
+  // While typing "@ama": adults whose username or name starts with it. Never under-18s, never people blocked either way.
+  r.get('/mentions/suggest', requireActive, async (req, res) => {
+    const q = z.object({ q: z.string().trim().regex(/^@?[\p{L}\p{N}_.\- ]{1,30}$/u) }).parse(req.query).q.replace(/^@/, '').toLowerCase();
+    await limit(deps, `suggest:${req.auth!.userId}`, 120, 60);
+    const like = `${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    const rows = await mentionable(deps, req.auth!.userId).whereNot('users.id', req.auth!.userId)
+      .where((w) => w.whereRaw('handles.handle::text ILIKE ?', [like]).orWhereRaw('users.name ILIKE ?', [like]))
+      .orderByRaw('handles.handle::text ILIKE ? DESC, handles.handle', [like]).limit(8)
+      .select('handles.handle as username', 'users.name', 'users.image');
+    res.json({ people: rows.map((r) => ({ username: String(r.username).toLowerCase(), name: r.name, image: r.image })) });
+  });
+
+  // While typing "#nee": tags already used on public posts, most used first.
+  r.get('/hashtags/suggest', async (req, res) => {
+    const q = z.object({ q: z.string().trim().regex(/^#?[\p{L}\p{N}_]{1,40}$/u) }).parse(req.query).q.replace(/^#/, '').toLowerCase();
+    await limit(deps, `tags:${req.ip}`, 120, 60);
+    const rows = await deps.db('post_hashtags').join('hashtags', 'hashtags.id', 'post_hashtags.hashtag_id').join('posts', 'posts.id', 'post_hashtags.post_id')
+      .where('posts.status', 'published').where('posts.visibility', 'public').whereNull('posts.deleted_at')
+      .whereRaw('lower(hashtags.tag::text) LIKE ?', [`${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`])
+      .groupBy('hashtags.tag').orderByRaw('count(*) DESC, hashtags.tag').limit(8)
+      .select('hashtags.tag').count<{ tag: string; count: string }[]>('* as count');
+    res.json({ tags: rows.map((r) => ({ tag: String(r.tag), posts: Number(r.count) })) });
   });
 
   // The churches I follow or belong to.

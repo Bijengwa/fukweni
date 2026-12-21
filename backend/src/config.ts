@@ -50,7 +50,7 @@ const schema = z
     PASSWORD_BREACH_CHECK: z.enum(['on', 'off']).default('on'),
     BOT_CHECK_MODE: z.enum(['off', 'turnstile']).default('off'),
     TURNSTILE_SECRET: z.string().optional(),
-    POLICY_VERSION: z.string().default('2026-12-18'),
+    POLICY_VERSION: z.string().default('2026-12-21'),
     // Links in SMS and the admin app. Production: https://app.fukweni.com and https://admin.fukweni.com
     WEB_ORIGIN: z.string().default('http://localhost:3202'),
     ADMIN_ORIGIN: z.string().default('http://localhost:3200'),

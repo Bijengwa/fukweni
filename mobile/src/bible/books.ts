@@ -35,3 +35,25 @@ export function verseLabel(osis: string, lang: 'en' | 'sw' = 'en'): string {
   if (bk2 === bk && ch2 === ch) return `${name} ${ch}:${vs}-${vs2}`;
   return `${name} ${ch}:${vs}-${bookOf(bk2 ?? '')?.[lang] ?? bk2} ${ch2}:${vs2}`;
 }
+
+const squash = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+/**
+ * What a person types, in English or Swahili: "John 3:16", "Yohana 3:16-18", "ps 23 1", "1 Kor 13:4".
+ * Becomes the stored form ("JHN.3.16", "JHN.3.16-JHN.3.18"), or null if it is not a real verse place.
+ */
+export function parseVerse(text: string): string | null {
+  const m = /^\s*(.+?)\s*(\d{1,3})\s*[:. ]\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\s*$/.exec(text);
+  if (!m) return null;
+  const want = squash(m[1]!);
+  if (want.length < 2) return null;
+  const book =
+    BOOKS.find((b) => squash(b.en) === want || squash(b.sw) === want || squash(b.code) === want) ??
+    BOOKS.find((b) => squash(b.en).startsWith(want) || squash(b.sw).startsWith(want));
+  if (!book) return null;
+  const ch = Number(m[2]);
+  const vs = Number(m[3]);
+  const to = m[4] ? Number(m[4]) : null;
+  if (ch < 1 || ch > book.chapters || vs < 1 || vs > 176 || (to !== null && (to <= vs || to > 176))) return null;
+  return to ? `${book.code}.${ch}.${vs}-${book.code}.${ch}.${to}` : `${book.code}.${ch}.${vs}`;
+}
