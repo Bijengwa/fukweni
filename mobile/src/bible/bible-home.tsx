@@ -104,6 +104,13 @@ export function BibleHome() {
               </View>
               <Icon name="chevron" size={16} color={p.text2} />
             </Pressable>
+            <Pressable onPress={() => router.push('/quiz' as never)} accessibilityRole="button" style={{ backgroundColor: p.card, borderRadius: 14, borderWidth: 1, borderColor: p.line, minHeight: 56, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: p.text }}>{L('Bible quiz', 'Maswali ya Biblia')}</Text>
+                <Text style={{ fontSize: 13, color: p.text2 }}>{L('Which book is this verse from?', 'Mstari huu ni wa kitabu gani?')}</Text>
+              </View>
+              <Icon name="chevron" size={16} color={p.text2} />
+            </Pressable>
             <Text style={{ color: p.text2, fontSize: 13, paddingHorizontal: 4 }}>
               {L(`${readCount} chapters read`, `Sura ${readCount} zimesomwa`)} · {Object.keys(data.highlights).length} {L('highlights', 'alama')} · {Object.keys(data.notes).length} {L('notes', 'maelezo')}
             </Text>
