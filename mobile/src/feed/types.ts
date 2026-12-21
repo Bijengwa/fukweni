@@ -10,6 +10,7 @@ export type Post = {
   commentsOn: boolean;
   at: string;
   mine: boolean;
+  canDelete: boolean;
   amened: boolean;
   author: { name: string; username: string | null; image: string | null };
   unit: { id: string; name: string } | null;

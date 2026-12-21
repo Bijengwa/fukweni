@@ -40,6 +40,27 @@ const COLUMNS = [
 ];
 
 type Row = Record<string, any>;
+
+/** Which of these posts may this person delete? Their own, or a church's post if they are an officer with posting rights. */
+async function deletable(deps: Deps, userId: string | undefined, rows: Row[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  if (!userId) return out;
+  const units = new Map<string, boolean>();
+  for (const row of rows) {
+    if (row.author_user_id === userId) { out.add(row.id); continue; }
+    const unit = row.unit_id as string | null;
+    if (!unit) continue;
+    if (!units.has(unit)) units.set(unit, !!(await deps.db.raw('SELECT has_permission(?, ?, ?) AS ok', [userId, unit, 'post.as_unit'])).rows[0]?.ok);
+    if (units.get(unit)) out.add(row.id);
+  }
+  return out;
+}
+
+async function withDelete<T extends { id: string }>(deps: Deps, userId: string | undefined, rows: Row[], shaped: T[]) {
+  const ok = await deletable(deps, userId, rows);
+  return shaped.map((x) => ({ ...x, canDelete: ok.has(x.id) }));
+}
+
 function shape(row: Row, mine: Set<string>, userId?: string, photos: Map<string, { id: string; url: string }[]> = new Map()) {
   return {
     id: row.id,
@@ -108,7 +129,7 @@ export function socialRoutes(deps: Deps): Router {
     const photos = await photosFor(deps, page.map((p) => p.id));
     const last = page.at(-1);
     res.json({
-      posts: page.map((p) => shape(p, mine, req.auth?.userId, photos)),
+      posts: await withDelete(deps, req.auth?.userId, page, page.map((p) => shape(p, mine, req.auth?.userId, photos))),
       next: more && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null,
     });
   });
@@ -117,7 +138,7 @@ export function socialRoutes(deps: Deps): Router {
     const id = uuid.parse(req.params.id);
     const row: Row | undefined = await visiblePosts(deps).where('posts.id', id).first(COLUMNS);
     if (!row) throw new HttpError(404, 'not_found', 'This post is not available.');
-    res.json({ post: shape(row, await amenedBy(deps, req.auth?.userId, [id]), req.auth?.userId, await photosFor(deps, [id])) });
+    res.json({ post: (await withDelete(deps, req.auth?.userId, [row], [shape(row, await amenedBy(deps, req.auth?.userId, [id]), req.auth?.userId, await photosFor(deps, [id]))]))[0] });
   });
 
   // New post. Adults only for now: under-18s can read and say Amen, and their own posting comes with the teen safety rules.
@@ -158,11 +179,23 @@ export function socialRoutes(deps: Deps): Router {
     res.status(201).json({ id });
   });
 
+  // Delete a post. Only the author, or an officer of the church it was posted as. It is kept for 10 minutes so the person can undo.
   r.delete('/posts/:id', requireAuth, async (req, res) => {
     const id = uuid.parse(req.params.id);
-    const n = await deps.db('posts').where({ id, author_user_id: req.auth!.userId }).whereNull('deleted_at')
-      .update({ deleted_at: new Date(), status: 'removed' });
-    if (!n) throw new HttpError(404, 'not_found', 'This post is not available.');
+    const row: Row | undefined = await deps.db('posts').where({ id }).whereNull('deleted_at').first('id', 'author_user_id', 'as_unit_id as unit_id');
+    if (!row || !(await deletable(deps, req.auth!.userId, [row])).has(id)) throw new HttpError(404, 'not_found', 'This post is not available.');
+    await deps.db('posts').where({ id }).whereNull('deleted_at').update({ deleted_at: new Date(), status: 'removed', deleted_by_user_id: req.auth!.userId });
+    res.status(204).end();
+  });
+
+  // Undo a delete: only the person who deleted it, and only within 10 minutes.
+  r.post('/posts/:id/restore', requireAuth, async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const n = await deps.db('posts')
+      .where({ id, deleted_by_user_id: req.auth!.userId, status: 'removed' })
+      .whereRaw("deleted_at > now() - interval '10 minutes'")
+      .update({ deleted_at: null, status: 'published', deleted_by_user_id: null });
+    if (!n) throw new HttpError(404, 'not_found', 'This post cannot be brought back.');
     res.status(204).end();
   });
 
@@ -276,7 +309,7 @@ export function socialRoutes(deps: Deps): Router {
     const mine = await amenedBy(deps, req.auth?.userId, page.map((p) => p.id));
     const photos = await photosFor(deps, page.map((p) => p.id));
     const last = page.at(-1);
-    res.json({ posts: page.map((p) => shape(p, mine, req.auth?.userId, photos)), next: rows.length > PAGE && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null });
+    res.json({ posts: await withDelete(deps, req.auth?.userId, page, page.map((p) => shape(p, mine, req.auth?.userId, photos))), next: rows.length > PAGE && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null });
   });
 
   // The churches I follow or belong to.
