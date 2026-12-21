@@ -24,8 +24,8 @@ export function PlansScreen() {
   const open = (key: string) => router.push({ pathname: '/reader', params: { ref: key } } as never);
   const mine = data.plan ? planOf(data.plan.id) : undefined;
 
-  const card = (children: React.ReactNode) => (
-    <View style={{ backgroundColor: t.surface, borderRadius: 14, borderWidth: 1, borderColor: t.line, padding: 14, gap: 8 }}>{children}</View>
+  const card = (children: React.ReactNode, key?: string) => (
+    <View key={key} style={{ backgroundColor: t.surface, borderRadius: 14, borderWidth: 1, borderColor: t.line, padding: 14, gap: 8 }}>{children}</View>
   );
 
   const current = (plan: Plan, start: string) => {
@@ -81,6 +81,7 @@ export function PlansScreen() {
               <Text style={{ color: t.onAccent, fontWeight: '700' }}>{mine ? L('Switch to this plan', 'Badili kwa mpango huu') : L('Start this plan', 'Anza mpango huu')}</Text>
             </Pressable>
           </>,
+          p.id,
         ),
       )}
       <Text style={{ color: t.muted, fontSize: 12, paddingHorizontal: 4 }}>{L('Your plan and progress are kept on this phone only.', 'Mpango na maendeleo yako yanahifadhiwa kwenye simu hii tu.')}</Text>
