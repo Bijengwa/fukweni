@@ -18,9 +18,12 @@
     "owner:bootstrap": "tsx scripts/bootstrap-owner.ts",
     "cleanup": "tsx scripts/cleanup.ts",
     "uploads:rescan": "tsx scripts/rescan-uploads.ts",
+    "r2:check": "tsx scripts/r2-check.ts",
     "seed:dev": "tsx scripts/seed-dev.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "@node-rs/argon2": "^2.2.2",
     "@simplewebauthn/server": "^14.2.1",
     "cors": "^2.8.6",

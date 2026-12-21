@@ -6,6 +6,7 @@ import { createSmsSender, type SmsSender } from '../auth/sms.js';
 import { createBotCheck, type BotCheck } from '../auth/botCheck.js';
 import { createEmailSender, type EmailSender } from '../auth/email.js';
 import { createScanner, type Scanner } from '../uploads/service.js';
+import { createObjectStore, type ObjectStore } from '../uploads/objectStore.js';
 
 // Everything the app needs, built once and passed in, so tests can swap parts.
 export interface Deps {
@@ -17,6 +18,8 @@ export interface Deps {
   botCheck: BotCheck;
   email: EmailSender;
   scanner: Scanner;
+  /** null = files stay on this server's disk (STORAGE_DRIVER=local). */
+  objectStore: ObjectStore | null;
 }
 
 export async function createDeps(config: Config, overrides: Partial<Deps> = {}): Promise<Deps> {
@@ -34,5 +37,6 @@ export async function createDeps(config: Config, overrides: Partial<Deps> = {}):
     botCheck: overrides.botCheck ?? createBotCheck(config),
     email: overrides.email ?? createEmailSender(config),
     scanner: overrides.scanner ?? createScanner(config),
+    objectStore: overrides.objectStore !== undefined ? overrides.objectStore : createObjectStore(config),
   };
 }

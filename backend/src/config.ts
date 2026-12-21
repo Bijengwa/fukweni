@@ -70,6 +70,18 @@ const schema = z
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     UPLOAD_DIR: z.string().default('./uploads-data'),
     UPLOAD_QUOTA_MB: z.coerce.number().int().positive().default(200),
+    // Where checked files are kept. local = UPLOAD_DIR on this server. r2 = a private Cloudflare R2 bucket:
+    // the app sends the file straight to a quarantine area in the bucket, then the API checks and scans it
+    // exactly like a local upload before it is kept. The bucket is never made public.
+    STORAGE_DRIVER: z.enum(['local', 'r2']).default('local'),
+    R2_ACCOUNT_ID: optional,
+    R2_ACCESS_KEY_ID: optional,
+    R2_SECRET_ACCESS_KEY: optional,
+    R2_BUCKET: optional,
+    // Only if the bucket needs a special address (for example an EU jurisdiction bucket).
+    R2_ENDPOINT: optional,
+    // How long an upload link works, in seconds.
+    UPLOAD_URL_TTL_S: z.coerce.number().int().min(60).max(3600).default(600),
   })
   .superRefine((c, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: 'custom', message });
@@ -77,6 +89,9 @@ const schema = z
       fail('Database not set: put DB_NAME, DB_USER and DB_PASSWORD in .env (or one DATABASE_URL)');
     }
     if (c.UPLOADS_ENABLED === 'on' && c.MALWARE_SCAN === 'clamd' && !c.CLAMD_HOST) fail('CLAMD_HOST is required when MALWARE_SCAN=clamd');
+    if (c.STORAGE_DRIVER === 'r2' && (!c.R2_BUCKET || !c.R2_ACCESS_KEY_ID || !c.R2_SECRET_ACCESS_KEY || (!c.R2_ACCOUNT_ID && !c.R2_ENDPOINT))) {
+      fail('STORAGE_DRIVER=r2 needs R2_ACCOUNT_ID (or R2_ENDPOINT), R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET');
+    }
     if (c.NODE_ENV !== 'production') return;
     if (c.UPLOADS_ENABLED === 'on' && (c.MALWARE_SCAN !== 'clamd' || !c.CLAMD_HOST)) fail('Uploads in production need MALWARE_SCAN=clamd and CLAMD_HOST (an antivirus server)');
     if (c.DATABASE_URL?.includes('CHANGE_ME')) fail('DATABASE_URL still has CHANGE_ME');
