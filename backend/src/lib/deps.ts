@@ -5,6 +5,7 @@ import { createTokenService, type TokenService } from '../auth/tokens.js';
 import { createSmsSender, type SmsSender } from '../auth/sms.js';
 import { createBotCheck, type BotCheck } from '../auth/botCheck.js';
 import { createEmailSender, type EmailSender } from '../auth/email.js';
+import { createScanner, type Scanner } from '../uploads/service.js';
 
 // Everything the app needs, built once and passed in, so tests can swap parts.
 export interface Deps {
@@ -15,6 +16,7 @@ export interface Deps {
   sms: SmsSender;
   botCheck: BotCheck;
   email: EmailSender;
+  scanner: Scanner;
 }
 
 export async function createDeps(config: Config, overrides: Partial<Deps> = {}): Promise<Deps> {
@@ -31,5 +33,6 @@ export async function createDeps(config: Config, overrides: Partial<Deps> = {}):
     sms: overrides.sms ?? createSmsSender(config),
     botCheck: overrides.botCheck ?? createBotCheck(config),
     email: overrides.email ?? createEmailSender(config),
+    scanner: overrides.scanner ?? createScanner(config),
   };
 }

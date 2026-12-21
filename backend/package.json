@@ -17,6 +17,7 @@
     "keys:generate": "tsx scripts/generate-keys.ts",
     "owner:bootstrap": "tsx scripts/bootstrap-owner.ts",
     "cleanup": "tsx scripts/cleanup.ts",
+    "uploads:rescan": "tsx scripts/rescan-uploads.ts",
     "seed:dev": "tsx scripts/seed-dev.ts"
   },
   "dependencies": {

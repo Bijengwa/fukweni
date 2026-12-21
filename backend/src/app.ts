@@ -1,4 +1,5 @@
 import { notificationRoutes } from './notifications/routes.js';
+import { uploadRoutes } from './uploads/routes.js';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -86,6 +87,7 @@ export function createApp(deps: Deps) {
   app.use('/v1', churchRoutes(deps));
   app.use('/v1', churchToolsRoutes(deps));
   app.use('/v1', notificationRoutes(deps));
+  app.use('/v1', uploadRoutes(deps));
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not_found', 'Not found.')));
 
@@ -101,6 +103,9 @@ export function createApp(deps: Deps) {
     if (err instanceof HttpError) {
       if (err.status === 429 && typeof err.extra?.retryAfter === 'number') res.setHeader('Retry-After', String(err.extra.retryAfter));
       return res.status(err.status).json({ error: err.code, message: err.message, ...err.extra });
+    }
+    if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.too.large') {
+      return res.status(413).json({ error: 'file_too_big', message: 'This file is too big.' });
     }
     if (err && typeof err === 'object' && 'type' in err && (err as { type: string }).type === 'entity.parse.failed') {
       return res.status(400).json({ error: 'invalid_json', message: 'Invalid request.' });
