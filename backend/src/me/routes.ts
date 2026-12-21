@@ -6,6 +6,10 @@ import { requireAuth, requireFreshOtp } from '../auth/middleware.js';
 import { toIsoDate } from './dates.js';
 import { requestDeletion } from './guardian.js';
 import { ADULT_AGE, MIN_AGE, ageInYears } from './age.js';
+import { contactRoutes } from './contact.js';
+import { phoneForDisplay } from '../lib/phone.js';
+import { audit } from '../lib/audit.js';
+import { paths, unlinkQuiet } from '../uploads/service.js';
 
 export const CONSENT_KEYS = [
   'terms',
@@ -46,6 +50,7 @@ async function updateStage(deps: Deps, userId: string): Promise<string> {
 export function meRoutes(deps: Deps): Router {
   const r = Router();
   r.use(requireAuth);
+  r.use('/contact', contactRoutes(deps));
 
   r.get('/', async (req, res) => {
     const user = await deps.db('users')
@@ -55,9 +60,13 @@ export function meRoutes(deps: Deps): Router {
         'users.email', 'users.email_verified', 'users.phone_number', 'users.phone_number_verified', 'users.created_at', 'handles.handle as username');
     // The phone is shown masked. After about a day the app asks for it to be verified.
     const phone = user?.phone_number as string | null;
+    const shown = phone ? phoneForDisplay(phone) : null;
     const out = {
       ...user,
       phone_number: phone ? `${phone.slice(0, 4)}•••••${phone.slice(-2)}` : null,
+      phone_country: shown?.country ?? null,
+      phone_dial: shown?.dial ?? null,
+      phone_masked: shown?.masked ?? null,
       birth_date: user?.birth_date ? toIsoDate(user.birth_date) : null,
       phone_check_due: !!phone && !user?.phone_number_verified && Date.now() - new Date(user?.created_at).getTime() > 24 * 3600_000,
     };
@@ -112,6 +121,35 @@ export function meRoutes(deps: Deps): Router {
     if (Object.keys(patch).length > 0) await deps.db('users').where({ id: req.auth!.userId }).update(patch);
     const stage = await updateStage(deps, req.auth!.userId);
     res.json({ stage });
+  });
+
+  // Profile photo: one of my own pictures that passed every upload check, or null to remove it.
+  // A picture used as a profile photo is public (anyone can see a profile), see GET /v1/media/:id.
+  r.put('/photo', async (req, res) => {
+    const body = z.strictObject({ mediaId: z.uuid().nullable() }).parse(req.body);
+    const userId = req.auth!.userId;
+    const before = await deps.db('users').where({ id: userId }).first('image');
+    let image: string | null = null;
+    if (body.mediaId) {
+      const m = await deps.db('media_assets').where({ id: body.mediaId, uploader_id: userId, kind: 'image', status: 'ready' }).first('id');
+      if (!m) throw new HttpError(422, 'bad_media', 'This photo is not ready or is not yours.');
+      image = `/v1/media/${m.id}`;
+    }
+    await deps.db('users').where({ id: userId }).update({ image });
+    await audit(deps.db, req, { actorUserId: userId, action: image ? 'profile.photo_set' : 'profile.photo_removed', targetType: 'user', targetId: userId });
+    // The old photo is deleted unless a post also uses it.
+    const oldId = /^\/v1\/media\/([0-9a-f-]{36})$/.exec(before?.image ?? '')?.[1];
+    if (oldId && oldId !== body.mediaId) {
+      const onPost = await deps.db('post_media').where({ media_id: oldId }).first('post_id');
+      const old = onPost ? null : await deps.db('media_assets').where({ id: oldId, uploader_id: userId }).whereIn('status', ['ready', 'quarantined']).first('id', 'storage_key');
+      if (old) {
+        const p = paths(deps.config, old.id, (old.storage_key as string).split('.').pop() ?? 'bin');
+        await unlinkQuiet(p.ready);
+        await unlinkQuiet(p.quarantine);
+        await deps.db('media_assets').where({ id: old.id }).update({ status: 'removed' });
+      }
+    }
+    res.json({ image });
   });
 
   r.get('/consents', async (req, res) => {

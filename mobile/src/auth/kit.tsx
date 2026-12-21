@@ -10,8 +10,8 @@ import { COUNTRIES } from './countries';
 
 /** Colours of the coastal sign-in screens (same as the web app). White on teal is 5.4:1. */
 const PALETTE = {
-  light: { sky: '#EAF6FA', sea1: '#D8F0F4', sea2: '#B5E3EA', sea3: '#8FD3DE', card: '#FFFFFF', line: '#DBE7EA', text: '#0F2A33', text2: '#4E6369', teal: '#0E7490', tealInk: '#0B5A70', tealSoft: '#E3F5F7', onTeal: '#FFFFFF', danger: '#B42318', dangerBg: '#FDECEA', success: '#0F7A4A', successBg: '#E6F6EE' },
-  dark: { sky: '#061A20', sea1: '#0B2D36', sea2: '#0E3A45', sea3: '#124A57', card: '#0C242C', line: '#1D4350', text: '#E3F1F4', text2: '#97B3BA', teal: '#4CC3D1', tealInk: '#7FD8E2', tealSoft: '#0F3540', onTeal: '#04232A', danger: '#FF8A80', dangerBg: '#3A1513', success: '#6FD3A0', successBg: '#0F2E22' },
+  light: { sky: '#EAF6FA', sea1: '#D8F0F4', sea2: '#B5E3EA', sea3: '#8FD3DE', card: '#FFFFFF', line: '#DBE7EA', text: '#0F2A33', text2: '#4E6369', teal: '#0E7490', tealInk: '#0B5A70', tealSoft: '#E3F5F7', onTeal: '#FFFFFF', danger: '#B42318', dangerBg: '#FDECEA', success: '#0F7A4A', successBg: '#E6F6EE', warn: '#8A4300', warnBg: '#FCEFDD' },
+  dark: { sky: '#061A20', sea1: '#0B2D36', sea2: '#0E3A45', sea3: '#124A57', card: '#0C242C', line: '#1D4350', text: '#E3F1F4', text2: '#97B3BA', teal: '#4CC3D1', tealInk: '#7FD8E2', tealSoft: '#0F3540', onTeal: '#04232A', danger: '#FF8A80', dangerBg: '#3A1513', success: '#6FD3A0', successBg: '#0F2E22', warn: '#F6B26B', warnBg: '#3A2A15' },
 };
 export function usePalette() {
   return PALETTE[useColorScheme() === 'dark' ? 'dark' : 'light'];
@@ -32,6 +32,18 @@ const ICONS = {
   chevron: 'M6 9l6 6 6-6',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-11v6m0-9h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  at: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm0 0v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  church: 'M12 2v4M10 4h4M5 21v-8l7-5 7 5v8M5 21h14M10 21v-4a2 2 0 0 1 4 0v4',
+  close: 'M6 6l12 12M18 6L6 18',
+  chevronRight: 'M9 6l6 6-6 6',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4 4',
+  alert: 'M12 3 2.5 20h19L12 3Zm0 6v5m0 3h.01',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3 2',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  call: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1',
 };
 export type IconName = keyof typeof ICONS;
 export function Icon({ name, size = 20, color }: { name: IconName; size?: number; color: string }) {

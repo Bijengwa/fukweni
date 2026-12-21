@@ -14,6 +14,12 @@ export interface Me {
   phone_number?: string | null;
   phone_number_verified?: boolean;
   phone_check_due?: boolean;
+  /** The profile photo, a path on the API such as /v1/media/<id>, or null. */
+  image?: string | null;
+  /** The phone shown to its owner: country (TZ), calling code (+255) and the local part with most digits hidden. */
+  phone_country?: string | null;
+  phone_dial?: string | null;
+  phone_masked?: string | null;
 }
 
 interface AuthState {

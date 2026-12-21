@@ -5,7 +5,7 @@ import { HttpError } from '../lib/errors.js';
 import { normalizePhone } from '../lib/phone.js';
 import { logLoginEvent } from '../lib/events.js';
 import { generateOtp, hmac, randomToken, safeEqual } from '../lib/crypto.js';
-import { maskEmail } from './email.js';
+import { maskEmail, maskPhone } from './email.js';
 import { requestOtp, verifyOtp } from './otp.js';
 import { createSession, rotateSession, revokeSessions, LIFETIMES, type Client, type SessionRow } from './sessions.js';
 import { ACCESS_TOKEN_SECONDS } from './tokens.js';
@@ -190,7 +190,7 @@ export function authRoutes(deps: Deps): Router {
       .first('phone_number', 'phone_number_verified', 'email', 'email_verified');
     if (user?.phone_number && user.phone_number_verified) {
       const out = await requestOtp(deps, req, { phone: user.phone_number, deviceId, purpose: 'step_up', userId: req.auth!.userId });
-      return res.status(202).json({ ...out, channel: 'sms' });
+      return res.status(202).json({ ...out, channel: 'sms', sentTo: maskPhone(user.phone_number) });
     }
     if (!user?.email || !user.email_verified || !deps.email.enabled) {
       throw new HttpError(400, 'no_verified_contact', 'Verify your email or phone first.');

@@ -4,7 +4,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { api } from '@/auth/api';
+import { Image } from 'expo-image';
+
+import { api, mediaUrl } from '@/auth/api';
 import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
 import { useBibleData } from '@/bible/store';
@@ -142,7 +144,11 @@ export function MyProfile() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: -44 }}>
             <View>
               <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: '#8A4300', borderWidth: 4, borderColor: t.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>{initialsOf(name, me?.username)}</Text>
+                {me?.image ? (
+                  <Image source={{ uri: mediaUrl(me.image) }} style={{ width: 80, height: 80, borderRadius: 40 }} contentFit="cover" accessibilityLabel={L('Profile photo', 'Picha ya wasifu')} />
+                ) : (
+                  <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>{initialsOf(name, me?.username)}</Text>
+                )}
               </View>
               <Pressable onPress={() => router.push('/edit-profile' as never)} accessibilityRole="button" accessibilityLabel={L('Change profile photo', 'Badilisha picha')} style={{ position: 'absolute', right: 2, bottom: 4, width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: t.bg, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
                 <PIcon d="M4 8h3l2-3h6l2 3h3v11H4z" size={13} color={t.onAccent} />

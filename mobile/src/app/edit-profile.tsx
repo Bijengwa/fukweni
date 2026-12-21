@@ -1,3 +1,3 @@
-import { EditProfileScreen } from '@/auth/edit-profile';
+import { EditProfileScreen } from '@/profile/edit-profile';
 
 export default EditProfileScreen;

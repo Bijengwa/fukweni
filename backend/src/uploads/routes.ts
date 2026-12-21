@@ -95,7 +95,9 @@ export function uploadRoutes(deps: Deps): Router {
     if (!mine) {
       const onPost = await deps.db('post_media').join('posts', 'posts.id', 'post_media.post_id')
         .where('post_media.media_id', id).where({ 'posts.status': 'published', 'posts.visibility': 'public' }).whereNull('posts.deleted_at').first('posts.id');
-      isPublic = !!onPost;
+      // A profile photo is public too: anyone can open a profile.
+      const asPhoto = onPost ? null : await deps.db('users').where({ image: `/v1/media/${id}`, id: m.uploader_id, status: 'active' }).first('id');
+      isPublic = !!onPost || !!asPhoto;
       if (!isPublic) throw new HttpError(404, 'not_found', 'This file is not available.');
     }
     const ext = (m.storage_key as string).split('.').pop() ?? 'bin';

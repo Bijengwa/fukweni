@@ -284,9 +284,23 @@ export function socialRoutes(deps: Deps): Router {
     const uid = req.auth!.userId;
     const [following, memberships] = await Promise.all([
       deps.db('follows').join('units', 'units.id', 'follows.followed_unit_id').where('follows.follower_id', uid).whereNull('units.deleted_at').select('units.id', 'units.name'),
-      deps.db('memberships').join('units', 'units.id', 'memberships.unit_id').where('memberships.user_id', uid).whereIn('memberships.status', ['pending', 'active']).whereNull('units.deleted_at').select('units.id', 'units.name', 'memberships.status'),
+      deps.db('memberships').join('units', 'units.id', 'memberships.unit_id').where('memberships.user_id', uid).whereIn('memberships.status', ['pending', 'active']).whereNull('units.deleted_at').select('units.id', 'units.name', 'memberships.status', 'memberships.is_primary'),
     ]);
     res.json({ following, memberships });
+  });
+
+  // Choose my main (primary) church. Only a church I am an approved member of; following is not membership.
+  r.put('/me/churches/primary', requireActive, async (req, res) => {
+    const body = z.strictObject({ unitId: z.uuid() }).parse(req.body);
+    const uid = req.auth!.userId;
+    await deps.db.transaction(async (trx) => {
+      const m = await trx('memberships').join('units', 'units.id', 'memberships.unit_id').whereNull('units.deleted_at')
+        .where({ 'memberships.user_id': uid, 'memberships.unit_id': body.unitId, 'memberships.status': 'active' }).forUpdate().first('memberships.id');
+      if (!m) throw new HttpError(403, 'not_a_member', 'You can only choose a church you are a member of.');
+      await trx('memberships').where({ user_id: uid, is_primary: true }).update({ is_primary: false });
+      await trx('memberships').where({ id: m.id }).update({ is_primary: true });
+    });
+    res.json({ primary: body.unitId });
   });
 
   return r;
