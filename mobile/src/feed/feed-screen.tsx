@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, errorText } from '@/auth/api';
 import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
-import { usePalette } from '@/auth/kit';
+import { Icon, usePalette } from '@/auth/kit';
+import { useUnread } from '@/notifications/use-unread';
 import { useTheme } from '@/hooks/use-theme';
 import { PostCard } from './post-card';
 import type { Post } from './types';
@@ -26,6 +27,7 @@ export function FeedScreen() {
   const { lang } = useT();
   const router = useRouter();
   const { me } = useAuth();
+  const unread = useUnread(!!me);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all');
   const [posts, setPosts] = useState<Post[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -65,6 +67,16 @@ export function FeedScreen() {
       <SafeAreaView edges={['top']} style={{ backgroundColor: p.card, borderBottomWidth: 1, borderBottomColor: p.line }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, minHeight: 50 }}>
           <Text accessibilityRole="header" style={{ flex: 1, fontSize: 22, fontWeight: '800', color: p.text, letterSpacing: -0.4 }}>Fukweni</Text>
+          {me ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={unread ? L(`Notifications, ${unread} new`, `Arifa, mpya ${unread}`) : L('Notifications', 'Arifa')} onPress={() => router.push('/notifications' as never)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 4 }}>
+              <Icon name="bell" size={24} color={p.text} />
+              {unread ? (
+                <View style={{ position: 'absolute', top: 6, right: 4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: p.danger, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
+                  <Text style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{unread > 9 ? '9+' : unread}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel={L('Create a post', 'Andika chapisho')} onPress={() => router.push((me ? '/compose' : '/sign-in') as never)} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: p.teal, justifyContent: 'center' }}>
             <Text style={{ color: p.onTeal, fontWeight: '700' }}>+ {L('Post', 'Andika')}</Text>
           </Pressable>

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { notify } from '../notifications/notify.js';
 import type { Deps } from '../lib/deps.js';
 import { HttpError } from '../lib/errors.js';
 import { audit } from '../lib/audit.js';
@@ -78,6 +79,10 @@ export function churchToolsRoutes(deps: Deps): Router {
     } else {
       if (have.status !== 'active') throw new HttpError(409, 'not_active', 'This person is not a member.');
       await deps.db('memberships').where({ id: have.id }).update({ status: 'removed', left_at: deps.db.fn.now(), is_primary: false });
+    }
+    if (action === 'approve' || action === 'reject') {
+      const unit = await deps.db('units').where({ id }).first('name');
+      await notify(deps.db, { userId, kind: action === 'approve' ? 'join_approved' : 'join_declined', actorUnitId: id, targetType: 'unit', targetId: id, name: unit?.name });
     }
     await audit(deps.db, req, { actorUserId: req.auth!.userId, action: `church.member.${action}`, targetType: 'unit', targetId: id, details: { userId } });
     res.json({ ok: true });

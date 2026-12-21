@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { notify } from '../notifications/notify.js';
 import type { Deps } from '../lib/deps.js';
 import { HttpError } from '../lib/errors.js';
 import { hit } from '../auth/rateLimit.js';
@@ -142,10 +143,11 @@ export function qaRoutes(deps: Deps): Router {
     await adultOnly(deps, req.auth!.userId);
     await limit(deps, `answer:day:${req.auth!.userId}`, 30, 86400);
     const out = await deps.db.transaction(async (trx) => {
-      const q = await trx('questions').where({ id, audience: 'public' }).whereIn('status', ['open', 'answered']).whereNull('deleted_at').forUpdate().first('id');
+      const q = await trx('questions').where({ id, audience: 'public' }).whereIn('status', ['open', 'answered']).whereNull('deleted_at').forUpdate().first('id', 'author_user_id', 'is_anonymous');
       if (!q) throw new HttpError(404, 'not_found', 'This question is not available.');
       const [a] = await trx('answers').insert({ question_id: id, author_user_id: req.auth!.userId, body: body.body, scripture_refs: body.verses }).returning('id');
       await trx('questions').where({ id }).increment('answer_count', 1);
+      await notify(trx, { userId: q.author_user_id, kind: 'answer', actorUserId: req.auth!.userId, targetType: 'question', targetId: id });
       return a.id as string;
     });
     res.status(201).json({ id: out });

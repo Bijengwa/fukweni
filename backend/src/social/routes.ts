@@ -6,6 +6,7 @@ import { hit } from '../auth/rateLimit.js';
 import { requireActive, requireAuth } from '../auth/middleware.js';
 import { ADULT_AGE, ageInYears } from '../me/age.js';
 import { toIsoDate } from '../me/dates.js';
+import { notify } from '../notifications/notify.js';
 
 // What an ordinary adult can post. Church-only kinds (sermon, announcement, event) come with the church tools.
 const PERSON_KINDS = ['text', 'testimony', 'prayer_request', 'devotion'] as const;
@@ -181,11 +182,12 @@ export function socialRoutes(deps: Deps): Router {
     const body = z.strictObject({ body: z.string().trim().min(1).max(1000) }).parse(req.body);
     await limit(deps, `comment:${req.auth!.userId}`, 60, 3600);
     const out = await deps.db.transaction(async (trx) => {
-      const post = await trx('posts').where({ id, status: 'published', visibility: 'public' }).whereNull('deleted_at').forUpdate().first('id', 'comments_enabled');
+      const post = await trx('posts').where({ id, status: 'published', visibility: 'public' }).whereNull('deleted_at').forUpdate().first('id', 'comments_enabled', 'author_user_id');
       if (!post) throw new HttpError(404, 'not_found', 'This post is not available.');
       if (!post.comments_enabled) throw new HttpError(403, 'comments_off', 'Comments are off for this post.');
       const [c] = await trx('comments').insert({ post_id: id, author_user_id: req.auth!.userId, body: body.body }).returning(['id', 'created_at']);
       await trx('posts').where({ id }).increment('comment_count', 1);
+      await notify(trx, { userId: post.author_user_id, kind: 'comment', actorUserId: req.auth!.userId, targetType: 'post', targetId: id });
       return c;
     });
     res.status(201).json({ id: out.id, at: out.created_at });

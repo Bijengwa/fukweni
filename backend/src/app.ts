@@ -1,3 +1,4 @@
+import { notificationRoutes } from './notifications/routes.js';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -84,6 +85,7 @@ export function createApp(deps: Deps) {
   app.use('/v1', qaRoutes(deps));
   app.use('/v1', churchRoutes(deps));
   app.use('/v1', churchToolsRoutes(deps));
+  app.use('/v1', notificationRoutes(deps));
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not_found', 'Not found.')));
 
