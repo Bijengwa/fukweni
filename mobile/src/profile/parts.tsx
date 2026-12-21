@@ -49,7 +49,7 @@ export function Group({ children }: { children: ReactNode }) {
   return <View style={{ backgroundColor: t.surface, borderWidth: 1, borderColor: t.line, borderRadius: 12, overflow: 'hidden' }}>{children}</View>;
 }
 
-export function Row({ icon, title, sub, onPress, last, right, tint }: { icon: ReactNode; title: string; sub?: string; onPress?: () => void; last?: boolean; right?: ReactNode; tint?: string }) {
+export function Row({ icon, title, sub, onPress, last, right, tint, footer }: { icon: ReactNode; title: string; sub?: string; onPress?: () => void; last?: boolean; right?: ReactNode; tint?: string; footer?: ReactNode }) {
   const t = useTokens();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, paddingHorizontal: 12, paddingVertical: 9, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
@@ -57,6 +57,7 @@ export function Row({ icon, title, sub, onPress, last, right, tint }: { icon: Re
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 14, fontWeight: '600', color: t.ink }}>{title}</Text>
         {sub ? <Text style={{ fontSize: 12, color: t.muted }}>{sub}</Text> : null}
+        {footer}
       </View>
       {right ?? (onPress ? <Chevron /> : null)}
     </Pressable>
@@ -81,5 +82,7 @@ export const ICON = {
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
   globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z',
   moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
+  bell: 'M6 17h12l-1.5-2v-4a4.5 4.5 0 0 0-9 0v4zM10 20a2 2 0 0 0 4 0',
+  pin2: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
   help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01',
 };

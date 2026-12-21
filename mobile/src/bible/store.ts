@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
+import { guessLanguage } from '@/prefs/region';
 
 // Highlights, notes and chapters read are kept on this phone. They work without an account and offline.
 // (Syncing them to your account comes later.)
@@ -66,7 +67,12 @@ export function useBibleData() {
         delete read[chapterKey];
         return { ...d, read };
       }),
-    setVersion: (version: 'kjv' | 'onmm') => update((d) => ({ ...d, version })),
+    setVersion: (version: 'kjv' | 'onmm' | 'auto') =>
+      update((d) => {
+        if (version !== 'auto') return { ...d, version };
+        const { version: _v, ...rest } = d;
+        return rest;
+      }),
     startPlan: (id: string) => update((d) => ({ ...d, plan: { id, start: new Date().toISOString().slice(0, 10) } })),
     stopPlan: () =>
       update((d) => {
@@ -77,7 +83,7 @@ export function useBibleData() {
   };
 }
 
-/** The Bible to read: your choice, or Swahili when the app is in Swahili and English (KJV) otherwise. */
-export function effectiveVersion(data: BibleData, lang: 'en' | 'sw'): 'kjv' | 'onmm' {
-  return data.version ?? (lang === 'sw' ? 'onmm' : 'kjv');
+/** The Bible to read: your choice, or by default Swahili (Open Neno) in East Africa and English (KJV) elsewhere (a rough guess from the phone's region). */
+export function effectiveVersion(data: BibleData, _lang?: 'en' | 'sw'): 'kjv' | 'onmm' {
+  return data.version ?? (guessLanguage() === 'sw' ? 'onmm' : 'kjv');
 }

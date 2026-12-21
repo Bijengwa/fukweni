@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react';
+import { guessLanguage } from '@/prefs/region';
 import { getItem, setItem } from './storage';
 
 // Same words as the web app (web/src/lib/i18n.ts). Keep both in step.
 export type Lang = 'en' | 'sw';
 const KEY = 'fukweni.lang';
-let current: Lang = 'en';
+// Languages the app can show. More will be added here (and in STRINGS below).
+export const LANGUAGES: { code: Lang; name: string }[] = [
+  { code: 'sw', name: 'Kiswahili' },
+  { code: 'en', name: 'English' },
+];
+export type LangChoice = 'auto' | Lang; // "auto" = a rough guess from the phone's region
+let choice: LangChoice = 'auto';
+let current: Lang = guessLanguage();
 const listeners = new Set<(l: Lang) => void>();
+const choiceListeners = new Set<(c: LangChoice) => void>();
 getItem(KEY).then((v) => {
   if (v === 'en' || v === 'sw') {
+    choice = v;
     current = v;
-    listeners.forEach((fn) => fn(v));
   }
+  listeners.forEach((fn) => fn(current));
+  choiceListeners.forEach((fn) => fn(choice));
 }).catch(() => undefined);
 
 const en = {
@@ -292,9 +303,25 @@ export type Strings = typeof en
 const STRINGS: Record<Lang, Strings> = { en, sw }
 
 export function setLang(lang: Lang) {
-  current = lang;
-  listeners.forEach((fn) => fn(lang));
-  void setItem(KEY, lang).catch(() => undefined);
+  setLangChoice(lang);
+}
+
+/** Choose a language, or "auto" to go back to the guess from the phone's region. */
+export function setLangChoice(next: LangChoice) {
+  choice = next;
+  current = next === 'auto' ? guessLanguage() : next;
+  listeners.forEach((fn) => fn(current));
+  choiceListeners.forEach((fn) => fn(choice));
+  void setItem(KEY, next).catch(() => undefined);
+}
+
+export function useLangChoice(): LangChoice {
+  const [c, set] = useState<LangChoice>(choice);
+  useEffect(() => {
+    choiceListeners.add(set);
+    return () => void choiceListeners.delete(set);
+  }, []);
+  return c;
 }
 
 export function useT(): { t: Strings; lang: Lang } {
