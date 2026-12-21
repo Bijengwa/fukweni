@@ -55,6 +55,16 @@ describe('church tools', () => {
     const post = await request(ctx.app).post(`/v1/churches/${a.id}/posts`).set(auth(edit.token)).send({ kind: 'announcement', title: 'Communion', body: 'Next Sunday after the service.' });
     expect(post.status).toBe(201);
     expect((await request(ctx.app).post(`/v1/churches/${b.id}/posts`).set(auth(edit.token)).send({ body: 'Not mine to post' })).status).toBe(403);
+    // another officer of church A may delete A's post; a member and an officer of B may not
+    const edit2 = await newUser('mhariri2@example.com', '+255712000404');
+    const editB = await newUser('mhariri-b@example.com', '+255712000405');
+    await giveRole(edit2.id, a.id, 'editor');
+    await giveRole(editB.id, b.id, 'editor');
+    expect((await request(ctx.app).delete(`/v1/posts/${post.body.id}`).set(auth(member.token))).status).toBe(404);
+    expect((await request(ctx.app).delete(`/v1/posts/${post.body.id}`).set(auth(editB.token))).status).toBe(404);
+    expect((await request(ctx.app).delete(`/v1/posts/${post.body.id}`).set(auth(edit2.token))).status).toBe(204);
+    expect((await request(ctx.app).post(`/v1/posts/${post.body.id}/restore`).set(auth(edit.token))).status).toBe(404);
+    expect((await request(ctx.app).post(`/v1/posts/${post.body.id}/restore`).set(auth(edit2.token))).status).toBe(204);
     const sermon = await request(ctx.app).post(`/v1/churches/${a.id}/sermons`).set(auth(edit.token)).send({
       title: 'Born again', preacher: 'Pastor Kiyeji', preachedOn: '2026-12-13', scripture: 'JHN.3.1-JHN.3.8', summary: 'A new beginning.', keyPoints: ['You must be born again'], videoUrl: 'https://youtu.be/abcdefghijk',
     });

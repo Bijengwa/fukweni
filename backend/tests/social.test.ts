@@ -56,6 +56,23 @@ describe('feed', () => {
     expect((await request(ctx.app).get('/v1/feed')).body.posts).toEqual([]);
   });
 
+  it('lets only the person who deleted a post bring it back, and only for 10 minutes', async () => {
+    const a = await newUser('neema@example.com', '+255712000101');
+    const b = await newUser('juma@example.com', '+255712000102');
+    const p = await request(ctx.app).post('/v1/posts').set(auth(a.token)).send({ body: 'Bwana asifiwe' });
+    expect((await request(ctx.app).get('/v1/feed').set(auth(a.token))).body.posts[0]).toMatchObject({ mine: true, canDelete: true });
+    expect((await request(ctx.app).get('/v1/feed').set(auth(b.token))).body.posts[0]).toMatchObject({ mine: false, canDelete: false });
+    expect((await request(ctx.app).delete(`/v1/posts/${p.body.id}`).set(auth(a.token))).status).toBe(204);
+    expect((await request(ctx.app).delete(`/v1/posts/${p.body.id}`).set(auth(a.token))).status).toBe(404);
+    expect((await request(ctx.app).post(`/v1/posts/${p.body.id}/restore`).set(auth(b.token))).status).toBe(404);
+    expect((await request(ctx.app).post(`/v1/posts/${p.body.id}/restore`)).status).toBe(401);
+    expect((await request(ctx.app).post(`/v1/posts/${p.body.id}/restore`).set(auth(a.token))).status).toBe(204);
+    expect((await request(ctx.app).get('/v1/feed')).body.posts).toHaveLength(1);
+    await request(ctx.app).delete(`/v1/posts/${p.body.id}`).set(auth(a.token));
+    await ctx.deps.db.raw("UPDATE posts SET deleted_at = now() - interval '11 minutes' WHERE id = ?", [p.body.id]);
+    expect((await request(ctx.app).post(`/v1/posts/${p.body.id}/restore`).set(auth(a.token))).status).toBe(404);
+  });
+
   it('keeps posting for adults, lets teens read, and rejects church-only kinds and bad verses', async () => {
     const adult = await newUser('neema@example.com', '+255712000101');
     const teenBirth = new Date();
