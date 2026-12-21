@@ -1,4 +1,4 @@
-import express, { Router } from 'express';
+import express, { Router, type Response } from 'express';
 import fs from 'node:fs/promises';
 import { z } from 'zod';
 import type { Deps } from '../lib/deps.js';
@@ -166,17 +166,36 @@ export function uploadRoutes(deps: Deps): Router {
   // on a public, published post (that is what posting it means). Everything else is a plain "not found".
   r.get('/media/:id', async (req, res) => {
     const id = uuid.parse(req.params.id);
-    const m = await deps.db('media_assets').where({ id, status: 'ready' }).first('id', 'uploader_id', 'mime_type', 'storage_key', 'kind', 'storage');
+    const m = await deps.db('media_assets').where({ id, status: 'ready' }).first('id', 'uploader_id', 'mime_type', 'storage_key', 'kind', 'storage', 'size_bytes');
     if (!m) throw new HttpError(404, 'not_found', 'This file is not available.');
     const mine = !!req.auth && req.auth.userId === m.uploader_id;
     let isPublic = false;
     if (!mine) {
-      const onPost = await deps.db('post_media').join('posts', 'posts.id', 'post_media.post_id')
-        .where('post_media.media_id', id).where({ 'posts.status': 'published', 'posts.visibility': 'public' }).whereNull('posts.deleted_at').first('posts.id');
+      const onPost = await deps.db('post_media').join('posts', 'posts.id', 'post_media.post_id').join('users', 'users.id', 'posts.author_user_id')
+        .where('post_media.media_id', id).where({ 'posts.status': 'published', 'posts.visibility': 'public', 'users.status': 'active' }).whereNull('posts.deleted_at').first('posts.id');
       isPublic = !!onPost;
       if (!isPublic) throw new HttpError(404, 'not_found', 'This file is not available.');
     }
     const ext = (m.storage_key as string).split('.').pop() ?? 'bin';
+    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    const wantsPart = !!range && !!(range[1] || range[2]);
+    // R2 with a known size: fetch only the part asked for (at most 4 MB at a time), never the whole video.
+    if (m.storage === 'r2' && wantsPart && deps.objectStore && Number(m.size_bytes) > 0) {
+      const size = Number(m.size_bytes);
+      let start = range![1] ? Number(range![1]) : size - Number(range![2]);
+      let end = range![1] && range![2] ? Number(range![2]) : size - 1;
+      start = Math.max(0, start);
+      end = Math.min(end, size - 1, start + PART_MAX - 1);
+      sendHeaders(res, m, id, isPublic);
+      if (start > end || start >= size) {
+        res.setHeader('Content-Range', `bytes */${size}`);
+        return void res.status(416).end();
+      }
+      const part = await deps.objectStore.getRange(m.storage_key as string, start, end);
+      if (!part) throw new HttpError(404, 'not_found', 'This file is not available.');
+      res.status(206).setHeader('Content-Range', `bytes ${start}-${start + part.length - 1}/${size}`);
+      return void res.send(part);
+    }
     let bytes: Buffer | null = null;
     if (m.storage === 'r2') {
       // The bucket is private: the API reads the file and sends it, after the permission check above.
@@ -185,16 +204,8 @@ export function uploadRoutes(deps: Deps): Router {
       bytes = await fs.readFile(paths(deps.config, id, ext).ready).catch(() => null);
     }
     if (!bytes) throw new HttpError(404, 'not_found', 'This file is not available.');
-    res.setHeader('Content-Type', m.mime_type);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-    res.setHeader('Cross-Origin-Resource-Policy', isPublic ? 'cross-origin' : 'same-site');
-    res.setHeader('Cache-Control', isPublic ? 'public, max-age=3600' : 'private, max-age=3600');
-    res.setHeader('Content-Disposition', m.kind === 'document' ? `attachment; filename="file-${id}.pdf"` : 'inline');
-    // Video and sound players ask for parts of the file ("Range"); iPhones will not play a video without this.
-    res.setHeader('Accept-Ranges', 'bytes');
-    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
-    if (range && (range[1] || range[2])) {
+    sendHeaders(res, m, id, isPublic);
+    if (range && wantsPart) {
       const size = bytes.length;
       let start = range[1] ? Number(range[1]) : size - Number(range[2]);
       let end = range[1] && range[2] ? Number(range[2]) : size - 1;
@@ -229,6 +240,20 @@ export function uploadRoutes(deps: Deps): Router {
   });
 
   return r;
+}
+
+/** Largest part sent for one Range request (players ask again for the rest). */
+const PART_MAX = 4 * 1024 * 1024;
+
+function sendHeaders(res: Response, m: { mime_type: string; kind: string }, id: string, isPublic: boolean) {
+  res.setHeader('Content-Type', m.mime_type);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  res.setHeader('Cross-Origin-Resource-Policy', isPublic ? 'cross-origin' : 'same-site');
+  res.setHeader('Cache-Control', isPublic ? 'public, max-age=3600' : 'private, max-age=3600');
+  res.setHeader('Content-Disposition', m.kind === 'document' ? `attachment; filename="file-${id}.pdf"` : 'inline');
+  // Video and sound players ask for parts of the file ("Range"); iPhones will not play a video without this.
+  res.setHeader('Accept-Ranges', 'bytes');
 }
 
 /** Who may upload: adults only for now, and at most 20 files an hour. */

@@ -61,7 +61,8 @@ function visiblePosts(deps: Deps) {
     .where('posts.status', 'published')
     .whereNull('posts.deleted_at')
     .where('posts.visibility', 'public')
-    .whereNot('users.status', 'deleted');
+    // Posts of suspended or deleted accounts are hidden until the account is active again.
+    .where('users.status', 'active');
 }
 
 const COLUMNS = [
@@ -334,8 +335,15 @@ export function socialRoutes(deps: Deps): Router {
       .whereNull('comments.deleted_at')
       .orderBy('comments.created_at', 'asc')
       .limit(200)
-      .select('comments.id', 'comments.body', 'comments.created_at', 'comments.author_user_id', 'users.name as author_name', 'handles.handle as author_username');
-    res.json({ comments: rows.map((c) => ({ id: c.id, body: c.body, at: c.created_at, mine: c.author_user_id === req.auth?.userId, author: { name: c.author_name, username: c.author_username } })) });
+      .where('users.status', 'active')
+      .select('comments.id', 'comments.body', 'comments.created_at', 'comments.author_user_id', 'users.name as author_name', 'handles.handle as author_username', 'users.birth_date as author_birth');
+    // Under-18s may comment, but their name and username are never shown to others.
+    const isTeen = (b: unknown) => !b || ageInYears(toIsoDate(b as string)) < ADULT_AGE;
+    res.json({ comments: rows.map((c) => {
+      const mine = c.author_user_id === req.auth?.userId;
+      const hide = !mine && isTeen(c.author_birth);
+      return { id: c.id, body: c.body, at: c.created_at, mine, author: hide ? { name: 'Fukweni member', username: null } : { name: c.author_name, username: c.author_username } };
+    }) });
   });
 
   r.post('/posts/:id/comments', requireActive, async (req, res) => {

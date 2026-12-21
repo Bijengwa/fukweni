@@ -5,6 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 
 import { api, ApiError, errorText, uploadImage, uploadMedia, type MediaKind, type UploadHandle } from '@/auth/api';
 import { usePalette } from '@/auth/kit';
+import { Icon } from '@/components/icon';
 
 type State = 'sending' | 'checking' | 'ready' | 'failed';
 export type Attachment = { key: string; uri: string; kind: MediaKind; name?: string; durationS?: number; size?: number; state: State; progress: number; id?: string; error?: string };
@@ -182,13 +183,13 @@ export function MediaTray({ items, onRetry, onRemove, onMove, L }: {
               {it.kind === 'image' ? <Image source={{ uri: it.uri }} style={{ width: TILE, height: TILE, opacity: it.state === 'ready' ? 1 : 0.55 }} /> : null}
               {it.kind === 'video' ? (
                 <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                  <Text style={{ color: '#fff', fontSize: 26 }}>▶</Text>
+                  <Icon name="play" size={26} color="#fff" />
                   {it.durationS ? <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{clock(it.durationS)}</Text> : null}
                 </View>
               ) : null}
               {it.kind === 'audio' ? (
                 <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 2 }}>
-                  <Text style={{ color: p.tealInk, fontSize: 24 }}>♪</Text>
+                  <Icon name="music" size={26} color={p.tealInk} />
                   <Text numberOfLines={2} style={{ color: p.text, fontSize: 11, fontWeight: '600', textAlign: 'center' }}>{it.name ?? label}</Text>
                 </View>
               ) : null}
@@ -202,20 +203,20 @@ export function MediaTray({ items, onRetry, onRemove, onMove, L }: {
               ) : null}
               {it.state === 'failed' ? (
                 <Pressable onPress={() => onRetry(it)} accessibilityRole="button" accessibilityLabel={L('Send again', 'Tuma tena')} style={press({ position: 'absolute', left: 14, right: 14, bottom: 8, minHeight: 30, borderRadius: 15, backgroundColor: p.danger, alignItems: 'center', justifyContent: 'center' })}>
-                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>↻ {L('Retry', 'Tena')}</Text>
+                  <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{L('Retry', 'Tena')}</Text>
                 </Pressable>
               ) : null}
               <Pressable onPress={() => onRemove(it)} hitSlop={6} accessibilityRole="button" accessibilityLabel={it.state === 'sending' ? L('Stop sending and remove', 'Acha kutuma na uondoe') : L('Remove', 'Ondoa')} style={press({ position: 'absolute', top: 3, right: 3, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' })}>
-                <Text style={{ color: '#fff', fontWeight: '800' }}>×</Text>
+                <Icon name="x" size={14} color="#fff" strokeWidth={2.5} />
               </Pressable>
             </View>
             {items.length > 1 ? (
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <Pressable onPress={() => onMove(it, -1)} disabled={i === 0} hitSlop={4} accessibilityRole="button" accessibilityLabel={L(`Move ${label.toLowerCase()} earlier`, `Sogeza ${label.toLowerCase()} mbele`)} style={press({ width: 40, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', opacity: i === 0 ? 0.3 : 1 })}>
-                  <Text style={{ color: p.tealInk, fontWeight: '800', fontSize: 16 }}>‹</Text>
+                  <Icon name="chevron-left" size={16} color={p.tealInk} strokeWidth={2.5} />
                 </Pressable>
                 <Pressable onPress={() => onMove(it, 1)} disabled={i === items.length - 1} hitSlop={4} accessibilityRole="button" accessibilityLabel={L(`Move ${label.toLowerCase()} later`, `Sogeza ${label.toLowerCase()} nyuma`)} style={press({ width: 40, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center', opacity: i === items.length - 1 ? 0.3 : 1 })}>
-                  <Text style={{ color: p.tealInk, fontWeight: '800', fontSize: 16 }}>›</Text>
+                  <Icon name="chevron-right" size={16} color={p.tealInk} strokeWidth={2.5} />
                 </Pressable>
               </View>
             ) : null}

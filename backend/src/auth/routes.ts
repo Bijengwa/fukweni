@@ -4,7 +4,7 @@ import type { Deps } from '../lib/deps.js';
 import { HttpError } from '../lib/errors.js';
 import { normalizePhone } from '../lib/phone.js';
 import { logLoginEvent } from '../lib/events.js';
-import { generateOtp, hmac, randomToken, safeEqual } from '../lib/crypto.js';
+import { countTry, generateOtp, hmac, randomToken, safeEqual } from '../lib/crypto.js';
 import { maskEmail } from './email.js';
 import { requestOtp, verifyOtp } from './otp.js';
 import { createSession, rotateSession, revokeSessions, LIFETIMES, type Client, type SessionRow } from './sessions.js';
@@ -214,13 +214,9 @@ export function authRoutes(deps: Deps): Router {
     if (raw) {
       const pending = JSON.parse(raw) as { userId: string; mac: string; attempts: number };
       if (pending.userId !== req.auth!.userId) throw wrong;
-      if (!safeEqual(hmac(deps.config.OTP_PEPPER, `stepup:${body.requestId}:${body.code}`), Buffer.from(pending.mac, 'base64'))) {
-        pending.attempts += 1;
-        if (pending.attempts >= 5) await deps.redis.del(emailKey);
-        else await deps.redis.set(emailKey, JSON.stringify(pending), 'KEEPTTL');
-        throw wrong;
-      }
-      await deps.redis.del(emailKey);
+      if (!(await countTry(deps.redis, emailKey, 5, 600))) throw wrong;
+      if (!safeEqual(hmac(deps.config.OTP_PEPPER, `stepup:${body.requestId}:${body.code}`), Buffer.from(pending.mac, 'base64'))) throw wrong;
+      if ((await deps.redis.del(emailKey)) !== 1) throw wrong;
     } else {
       const result = await verifyOtp(deps, { ...body, deviceId: deviceIdOf(req) });
       if (!result.ok || result.purpose !== 'step_up' || result.userId !== req.auth!.userId) throw wrong;

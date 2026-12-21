@@ -9,6 +9,8 @@ import { deleteItem, deviceId, getItem, setItem } from './storage';
  */
 function apiBase(): string {
   const set = process.env.EXPO_PUBLIC_API_URL;
+  // A real (store) build only ever talks to the API over https, so tokens never travel in plain text.
+  if (!__DEV__) return set && set.startsWith('https://') ? set : 'https://api.fukweni.com';
   if (set) return set;
   if (Platform.OS === 'web') return `http://${typeof window !== 'undefined' ? window.location.hostname : 'localhost'}:3201`;
   const host = (Constants.expoConfig?.hostUri ?? '').split(':')[0];

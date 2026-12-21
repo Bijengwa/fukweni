@@ -80,8 +80,9 @@ export function guardianRoutes(deps: Deps): Router {
 
   // Parent side. The parent must be an active adult account; the request is found by the parent's own number.
   r.get('/guardian/requests', requireActive, async (req, res) => {
-    const me = await deps.db('users').where({ id: req.auth!.userId }).first('phone_number');
-    if (!me?.phone_number) return res.json({ requests: [] });
+    const me = await deps.db('users').where({ id: req.auth!.userId }).first('phone_number', 'phone_number_verified');
+    // Only a phone the parent has proven is theirs can receive a child's request.
+    if (!me?.phone_number || !me.phone_number_verified) return res.json({ requests: [] });
     const rows = await deps.db('guardian_links as g')
       .join('users as t', 't.id', 'g.teen_user_id')
       .where({ 'g.guardian_phone_hash': Buffer.from(phoneKey(deps, me.phone_number), 'base64url'), 'g.status': 'invited' })
@@ -94,10 +95,11 @@ export function guardianRoutes(deps: Deps): Router {
 
   async function openRequest(req: Request) {
     const id = z.uuid().parse(req.params.id);
-    const me = await deps.db('users').where({ id: req.auth!.userId }).first('id', 'phone_number', 'birth_date');
+    const me = await deps.db('users').where({ id: req.auth!.userId }).first('id', 'phone_number', 'phone_number_verified', 'birth_date');
     if (!me?.birth_date || ageInYears(toIsoDate(me.birth_date)) < ADULT_AGE) {
       throw new HttpError(403, 'adult_required', 'Only an adult can approve.');
     }
+    if (!me.phone_number || !me.phone_number_verified) throw new HttpError(404, 'not_found', 'Request not found.');
     const link = await deps.db('guardian_links').where({ id, status: 'invited' }).andWhere('expires_at', '>', new Date()).first();
     const myHash = Buffer.from(phoneKey(deps, me.phone_number), 'base64url');
     if (!link || !Buffer.from(link.guardian_phone_hash).equals(myHash) || link.teen_user_id === me.id) {

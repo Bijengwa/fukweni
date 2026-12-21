@@ -1,7 +1,7 @@
 # Fukweni Privacy Policy: photos, videos, audio, hashtags and mentions
 
 The full Privacy Policy is published at https://fukweni.com/privacy. The app links there. This file is the source text
-for the sections below. Copy them into the live page when this feature ships. Last changed: 2026-12-21 (policy version 2026-12-21).
+for the sections below. Copy them into the live page when this feature ships. Version 1.1.0, effective 2026-12-21.
 
 ## Photos, videos and audio you post (English)
 

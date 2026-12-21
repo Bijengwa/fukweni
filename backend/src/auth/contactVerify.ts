@@ -1,5 +1,5 @@
 import type { Deps } from '../lib/deps.js';
-import { generateOtp, hmac, randomToken, safeEqual } from '../lib/crypto.js';
+import { countTry, generateOtp, hmac, randomToken, safeEqual } from '../lib/crypto.js';
 import { HttpError } from '../lib/errors.js';
 import { hit } from './rateLimit.js';
 import { otpMessage } from './sms.js';
@@ -72,12 +72,8 @@ export async function checkContactCode(
   if (!raw) return null;
   const pending = JSON.parse(raw) as Pending;
   if (pending.userId !== userId) return null;
-  if (!safeEqual(mac(deps, requestId, code), Buffer.from(pending.mac, 'base64'))) {
-    pending.attempts += 1;
-    if (pending.attempts >= MAX_ATTEMPTS) await deps.redis.del(key);
-    else await deps.redis.set(key, JSON.stringify(pending), 'KEEPTTL');
-    return null;
-  }
-  await deps.redis.del(key);
+  if (!(await countTry(deps.redis, key, MAX_ATTEMPTS, TTL_SECONDS))) return null;
+  if (!safeEqual(mac(deps, requestId, code), Buffer.from(pending.mac, 'base64'))) return null;
+  if ((await deps.redis.del(key)) !== 1) return null;
   return { channel: pending.channel, target: pending.target };
 }

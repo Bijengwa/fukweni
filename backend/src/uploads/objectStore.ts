@@ -15,6 +15,8 @@ export interface ObjectStore {
   presignPut(key: string, opts: { contentLength: number; expiresIn: number }): Promise<string>;
   head(key: string): Promise<{ size: number } | null>;
   get(key: string): Promise<Buffer | null>;
+  /** Bytes start..end (inclusive) only, so a video player asking for a part never loads the whole file. */
+  getRange(key: string, start: number, end: number): Promise<Buffer | null>;
   put(key: string, bytes: Buffer, contentType: string): Promise<void>;
   delete(key: string): Promise<void>;
 }
@@ -61,6 +63,15 @@ export function createR2Store(config: Config): ObjectStore {
         throw e;
       }
     },
+    async getRange(key, start, end) {
+      try {
+        const r = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${start}-${end}` }));
+        return r.Body ? Buffer.from(await r.Body.transformToByteArray()) : null;
+      } catch (e) {
+        if (notFound(e)) return null;
+        throw e;
+      }
+    },
     async put(key, bytes, contentType) {
       await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: bytes, ContentType: contentType, ContentLength: bytes.length }));
     },
@@ -89,6 +100,9 @@ export function createMemoryStore(): ObjectStore & { files: Map<string, Buffer>;
     },
     async get(key) {
       return files.get(key) ?? null;
+    },
+    async getRange(key, start, end) {
+      return files.get(key)?.subarray(start, end + 1) ?? null;
     },
     async put(key, bytes) {
       files.set(key, Buffer.from(bytes));

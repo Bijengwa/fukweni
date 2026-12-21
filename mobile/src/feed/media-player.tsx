@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { mediaUrl } from '@/auth/api';
 import { usePalette } from '@/auth/kit';
+import { Icon } from '@/components/icon';
 
 const clock = (s: number) => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 const pressed = (base: object) => ({ pressed: on }: { pressed: boolean }) => [base, { transform: [{ scale: on ? 0.97 : 1 }] }];
@@ -22,7 +23,7 @@ export function PostVideo({ url, label }: { url: string; label: string }) {
       ) : (
         <Pressable onPress={() => setOn(true)} accessibilityRole="button" accessibilityLabel={label} style={pressed({ flex: 1, alignItems: 'center', justifyContent: 'center' })}>
           <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#0B3440', fontSize: 22, marginLeft: 3 }}>▶</Text>
+            <Icon name="play" size={26} color="#0B3440" />
           </View>
         </Pressable>
       )}
@@ -80,14 +81,7 @@ function PlayDot({ playing }: { playing: boolean }) {
   const p = usePalette();
   return (
     <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: p.teal, alignItems: 'center', justifyContent: 'center' }}>
-      {playing ? (
-        <View style={{ flexDirection: 'row', gap: 4 }}>
-          <View style={{ width: 4, height: 14, borderRadius: 1, backgroundColor: p.onTeal }} />
-          <View style={{ width: 4, height: 14, borderRadius: 1, backgroundColor: p.onTeal }} />
-        </View>
-      ) : (
-        <Text style={{ color: p.onTeal, fontSize: 15, marginLeft: 2 }}>▶</Text>
-      )}
+      <Icon name={playing ? 'pause' : 'play'} size={18} color={p.onTeal} />
     </View>
   );
 }

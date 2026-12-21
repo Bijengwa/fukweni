@@ -7,7 +7,7 @@ import type { Deps } from '../lib/deps.js';
 import { HttpError } from '../lib/errors.js';
 import { normalizePhone } from '../lib/phone.js';
 import { logLoginEvent } from '../lib/events.js';
-import { generateOtp, hmac, randomToken, safeEqual, sha256 } from '../lib/crypto.js';
+import { countTry, generateOtp, hmac, randomToken, safeEqual, sha256 } from '../lib/crypto.js';
 import { maskEmail } from './email.js';
 import { ADULT_AGE, MIN_AGE, ageInYears } from '../me/age.js';
 import { toIsoDate } from '../me/dates.js';
@@ -104,7 +104,7 @@ export function accountRoutes(deps: Deps): Router {
 
   // The Terms and Privacy Policy version the sign-up form must show and send back.
   r.get('/policy', (_req, res) => {
-    res.json({ policyVersion: deps.config.POLICY_VERSION });
+    res.json({ policyVersion: deps.config.POLICY_VERSION, effectiveDate: deps.config.POLICY_EFFECTIVE_DATE });
   });
 
   // Live check on the sign-up form. Usernames are public, so this tells nothing private.
@@ -333,14 +333,12 @@ export function accountRoutes(deps: Deps): Router {
     const key = `pr:${body.requestId}`;
     const raw = await deps.redis.get(key);
     if (!raw) throw wrong;
-    const pending = JSON.parse(raw) as { userId: string; mac: string; attempts: number };
-    if (!safeEqual(hmac(deps.config.OTP_PEPPER, `reset:${body.requestId}:${body.code}`), Buffer.from(pending.mac, 'base64'))) {
-      pending.attempts += 1;
-      if (pending.attempts >= 5) await deps.redis.del(key);
-      else await deps.redis.set(key, JSON.stringify(pending), 'KEEPTTL');
-      throw wrong;
-    }
-    await deps.redis.del(key);
+    const pending = JSON.parse(raw) as { userId: string; mac: string };
+    // 5 tries per code, counted atomically, so many guesses sent at once cannot get past the limit.
+    if (!(await countTry(deps.redis, key, 5, RESET_CODE_TTL))) throw wrong;
+    if (!safeEqual(hmac(deps.config.OTP_PEPPER, `reset:${body.requestId}:${body.code}`), Buffer.from(pending.mac, 'base64'))) throw wrong;
+    // Only one request can win the code.
+    if ((await deps.redis.del(key)) !== 1) throw wrong;
     const token = randomToken(32);
     await deps.db.transaction(async (trx) => {
       await trx('password_resets').where({ user_id: pending.userId }).whereNull('used_at').update({ used_at: new Date() });

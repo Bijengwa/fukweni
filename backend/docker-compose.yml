@@ -34,7 +34,9 @@ services:
     environment:
       CLAMAV_NO_FRESHCLAMD: 'false' # keeps the virus list up to date by itself
     healthcheck:
-      test: ['CMD', 'clamdcheck.sh']
+      # Ask clamd for PONG on 127.0.0.1. The image's own clamdcheck.sh uses "localhost",
+      # which can mean IPv6 (::1) inside the container, while clamd listens on IPv4 only.
+      test: ['CMD-SHELL', 'echo PING | nc 127.0.0.1 3310 | grep -q PONG']
       interval: 30s
       retries: 10
       start_period: 300s # the first start downloads the virus list, which takes a few minutes

@@ -1,0 +1,59 @@
+# Icons the app uses (Lucide names, https://lucide.dev/icons). Add a name, then run icons/build.mjs again.
+# Navigation
+house
+book-open
+circle-help
+church
+user
+users
+bell
+settings
+search
+chevron-left
+chevron-right
+chevron-down
+arrow-up
+arrow-down
+x
+menu
+ellipsis
+log-out
+# Posting
+plus
+image
+video
+mic
+music
+camera
+hash
+at-sign
+send
+paperclip
+play
+pause
+trash-2
+pencil
+check
+# Reactions and sharing
+heart
+hand-heart
+message-circle
+share-2
+flag
+bookmark
+# Account and safety
+lock
+shield
+shield-check
+globe
+moon
+sun
+map-pin
+phone
+mail
+eye
+eye-off
+calendar
+clock
+info
+triangle-alert

@@ -115,7 +115,7 @@ export function meRoutes(deps: Deps): Router {
   });
 
   r.get('/consents', async (req, res) => {
-    res.json({ policyVersion: deps.config.POLICY_VERSION, consents: await latestConsents(deps, req.auth!.userId) });
+    res.json({ policyVersion: deps.config.POLICY_VERSION, effectiveDate: deps.config.POLICY_EFFECTIVE_DATE, consents: await latestConsents(deps, req.auth!.userId) });
   });
 
   // Each consent is its own switch, saved with the policy version. Never one "accept all".

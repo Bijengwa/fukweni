@@ -1,11 +1,12 @@
 # Fukweni Terms: posts, media, hashtags and mentions
 
 The full Terms are published at https://fukweni.com/terms. The app links there. This file is the source text for the
-sections below. Copy them into the live page when this feature ships. Last changed: 2026-12-21 (policy version 2026-12-21).
+sections below. Copy them into the live page when this feature ships. Version 1.1.0, effective 2026-12-21.
 
 ## Posting photos, videos and audio (English)
 
-- Only people aged 18 and over can post. Under-18s can read, say Amen and comment.
+- Only people aged 18 and over can post. Under-18s can read, say Amen and comment. Their comments show as
+  "Fukweni member", never with their name or username.
 - A post can hold up to 10 files: photos (up to 8 MB each), videos (up to 50 MB) and audio (up to 25 MB).
 - Post only what you made yourself or have the right to share. Do not post music, sermons or videos that belong to
   someone else unless you have their permission.
@@ -15,7 +16,8 @@ sections below. Copy them into the live page when this feature ships. Last chang
 - Posts are public. Anyone can see them on your profile and in the feed.
 - When you post as a church, you post on the church's behalf. You must hold a church role that allows it. The church is
   responsible for what is posted in its name, and we record which person posted it.
-- We may remove a post, or limit an account, that breaks these rules. You can report a post from its Report button.
+- We may remove a post, or limit an account, that breaks these rules. While an account is suspended, its posts and
+  comments are hidden. You can report a post from its Report button.
 
 ## Hashtags and mentions (English)
 
@@ -28,6 +30,7 @@ sections below. Copy them into the live page when this feature ships. Last chang
 ## Kuweka picha, video na sauti (Kiswahili)
 
 - Ni watu wenye umri wa miaka 18 na zaidi tu wanaoweza kuchapisha. Walio chini ya miaka 18 wanaweza kusoma, kusema Amina na kutoa maoni.
+  Maoni yao huonekana kama "Mwanachama wa Fukweni", bila jina wala jina la mtumiaji.
 - Chapisho moja linaweza kuwa na faili hadi 10: picha (hadi MB 8 kila moja), video (hadi MB 50) na sauti (hadi MB 25).
 - Chapisha tu ulichotengeneza mwenyewe au una haki ya kushiriki. Usichapishe muziki, mahubiri au video za mtu mwingine bila ruhusa yake.
 - Usichapishe uchi, vurugu, chuki, utapeli, taarifa binafsi za watu wengine, wala chochote kinachohatarisha mtoto.
@@ -36,7 +39,8 @@ sections below. Copy them into the live page when this feature ships. Last chang
 - Machapisho ni ya wazi. Mtu yeyote anaweza kuyaona kwenye wasifu wako na kwenye mlisho.
 - Unapochapisha kama kanisa, unachapisha kwa niaba ya kanisa. Lazima uwe na nafasi ya kanisa inayoruhusu hilo. Kanisa linawajibika
   kwa kinachochapishwa kwa jina lake, na tunahifadhi kumbukumbu ya mtu aliyechapisha.
-- Tunaweza kuondoa chapisho, au kuzuia akaunti, inayovunja masharti haya. Unaweza kuripoti chapisho kwa kitufe cha Ripoti.
+- Tunaweza kuondoa chapisho, au kuzuia akaunti, inayovunja masharti haya. Akaunti ikiwa imesimamishwa, machapisho na maoni yake
+  hufichwa. Unaweza kuripoti chapisho kwa kitufe cha Ripoti.
 
 ## Hashtag na kutaja watu (Kiswahili)
 
