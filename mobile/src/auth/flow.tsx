@@ -8,18 +8,13 @@ import { COUNTRIES, toE164 } from './countries';
 import { useT } from './i18n';
 import { AuthShell, Box, Check, DateBox, Note, PasswordBox, FloatBox, FloatDate, FloatPassword, FloatPhone, PhoneBox, Primary, TextLink, Title, usePalette } from './kit';
 import { PRIVACY_URL, TERMS_URL, ageFrom } from './policy';
-import { useFinishAuth } from './nav';
+import { useBack, useFinishAuth } from './nav';
 import { savePendingVerify, type PendingVerify } from './verify';
 import { saveResetRequest, type ResetRequest } from './reset';
 
 type Tokens = { accessToken: string; accessTokenExpiresIn: number; sessionToken: string };
 
 /** Signed-out screens. Each is its own route, opened from the Profile tab, full screen, without the tab bar. */
-export function useBack(fallback: '/profile' | '/sign-in') {
-  const router = useRouter();
-  return () => (router.canGoBack() ? router.back() : router.replace(fallback));
-}
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function SignInScreen() {

@@ -4,7 +4,7 @@ import { Pressable, Text } from 'react-native';
 
 import { api, ApiError, errorText } from './api';
 import { useT } from './i18n';
-import { useBack } from './flow';
+import { useBack } from './nav';
 import { AuthShell, CodeInput, FloatPassword, Note, Primary, Title, usePalette } from './kit';
 
 export type ResetRequest = { requestId: string; sentTo: string; expiresIn: number; resendAfter: number };

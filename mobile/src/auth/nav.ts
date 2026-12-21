@@ -26,3 +26,9 @@ export function useFinishAuth() {
     [router],
   );
 }
+
+/** Go back, or to a fallback screen when there is nothing to go back to. */
+export function useBack(fallback: '/profile' | '/sign-in') {
+  const router = useRouter();
+  return () => (router.canGoBack() ? router.back() : router.replace(fallback));
+}
