@@ -1,0 +1,21 @@
+Swahili Bible text in swhonmm.json
+==================================
+
+Biblica(R) Toleo Wazi Neno: Maandiko Matakatifu(TM) ONMM(TM)
+Hakimiliki (c) 2018, 2024 na Biblica, Inc.
+Biblica(R) Open Kiswahili Contemporary Scriptures(TM)
+Copyright (c) 2018, 2024 by Biblica, Inc.
+
+"Biblica" is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission.
+
+This work is made available under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/4.0
+
+The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.
+Kazi ya asili ya Biblica, Inc. inapatikana bila bei katika tovuti za www.biblica.com na open.bible.
+
+Changes made: none to the words of the verses. The text from eBible.org (swhonmm_vpl.txt, one verse per line) was only
+converted to JSON (book > chapter > verse list), and book codes were renamed to the codes this app uses.
+Source: https://ebible.org/Scriptures/details.php?id=swhonmm
+
+This file (swhonmm.json) stays under CC BY-SA 4.0. It is a separate data file: the rest of the Fukweni code is not part of it.
