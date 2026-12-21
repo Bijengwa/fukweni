@@ -144,6 +144,43 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
   return data as T;
 }
 
+/** Where a file the server keeps (for example a post photo) can be loaded from. */
+export function mediaUrl(path: string): string {
+  return path.startsWith('http') ? path : `${BASE}${path}`;
+}
+
+/**
+ * Send one picture. The server checks it (real type, hidden code, size), removes hidden data such as the place the photo was
+ * taken, and scans it for viruses. "checking" means the scan is still waiting: the picture cannot be used yet.
+ */
+export async function uploadImage(uri: string): Promise<{ id: string; status: 'ready' | 'checking'; url?: string }> {
+  if (!accessToken || Date.now() > accessExpiresAt) {
+    if (!(await refresh())) throw new ApiError(401, 'sign_in_required', 'Sign in to continue.');
+  }
+  let blob: Blob;
+  try {
+    blob = await (await fetch(uri)).blob();
+  } catch {
+    throw new ApiError(0, 'file_unreadable', 'We could not read this photo. Choose another one.');
+  }
+  const send = async () => {
+    try {
+      return await fetch(`${BASE}/v1/uploads?kind=image`, {
+        method: 'POST',
+        headers: { 'X-Device-Id': await deviceId(), 'Content-Type': 'application/octet-stream', Authorization: `Bearer ${accessToken}` },
+        body: blob,
+      });
+    } catch {
+      throw new ApiError(0, 'network', 'No connection. Check your internet and try again.');
+    }
+  };
+  let res = await send();
+  if (res.status === 401 && (await refresh())) res = await send();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data.error ?? 'error', data.message ?? 'The photo could not be sent. Try again.', Number(res.headers.get('retry-after')) || undefined);
+  return { id: data.id, status: data.status === 'ready' ? 'ready' : 'checking', url: data.url };
+}
+
 export function errorText(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 429 && err.retryAfter) return `${err.message} (wait ${Math.ceil(err.retryAfter / 60)} min)`;

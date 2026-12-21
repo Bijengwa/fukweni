@@ -71,6 +71,11 @@ export function uploadRoutes(deps: Deps): Router {
     },
   );
 
+  // The app asks this to decide whether to show the photo button.
+  r.get('/uploads/status', (_req, res) => {
+    res.json({ enabled: deps.config.UPLOADS_ENABLED === 'on', kinds: ['image'], maxMb: { image: 8 } });
+  });
+
   // Where a file is, so the app can poll after a "checking" answer.
   r.get('/uploads/:id', requireAuth, async (req, res) => {
     const id = uuid.parse(req.params.id);
@@ -79,11 +84,20 @@ export function uploadRoutes(deps: Deps): Router {
     res.json({ id: m.id, kind: m.kind, mime: m.mime_type, status: m.status === 'quarantined' ? 'checking' : m.status === 'ready' ? 'ready' : 'refused', url: m.status === 'ready' ? m.url : null, reason: m.status === 'rejected' ? m.reject_reason : null });
   });
 
-  // Serve a checked file. Only the person who uploaded it can open it for now (posts that use it come later).
-  r.get('/media/:id', requireAuth, async (req, res) => {
+  // Serve a checked file. The person who uploaded it can always open it. Anyone can open a picture that is
+  // on a public, published post (that is what posting it means). Everything else is a plain "not found".
+  r.get('/media/:id', async (req, res) => {
     const id = uuid.parse(req.params.id);
-    const m = await deps.db('media_assets').where({ id, uploader_id: req.auth!.userId, status: 'ready' }).first('id', 'mime_type', 'storage_key', 'kind');
+    const m = await deps.db('media_assets').where({ id, status: 'ready' }).first('id', 'uploader_id', 'mime_type', 'storage_key', 'kind');
     if (!m) throw new HttpError(404, 'not_found', 'This file is not available.');
+    const mine = !!req.auth && req.auth.userId === m.uploader_id;
+    let isPublic = false;
+    if (!mine) {
+      const onPost = await deps.db('post_media').join('posts', 'posts.id', 'post_media.post_id')
+        .where('post_media.media_id', id).where({ 'posts.status': 'published', 'posts.visibility': 'public' }).whereNull('posts.deleted_at').first('posts.id');
+      isPublic = !!onPost;
+      if (!isPublic) throw new HttpError(404, 'not_found', 'This file is not available.');
+    }
     const ext = (m.storage_key as string).split('.').pop() ?? 'bin';
     let bytes: Buffer;
     try {
@@ -94,8 +108,8 @@ export function uploadRoutes(deps: Deps): Router {
     res.setHeader('Content-Type', m.mime_type);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader('Cross-Origin-Resource-Policy', isPublic ? 'cross-origin' : 'same-site');
+    res.setHeader('Cache-Control', isPublic ? 'public, max-age=3600' : 'private, max-age=3600');
     res.setHeader('Content-Disposition', m.kind === 'document' ? `attachment; filename="file-${id}.pdf"` : 'inline');
     res.send(bytes);
   });

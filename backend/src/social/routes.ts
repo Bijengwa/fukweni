@@ -9,7 +9,7 @@ import { toIsoDate } from '../me/dates.js';
 import { notify } from '../notifications/notify.js';
 
 // What an ordinary adult can post. Church-only kinds (sermon, announcement, event) come with the church tools.
-const PERSON_KINDS = ['text', 'testimony', 'prayer_request', 'devotion'] as const;
+const PERSON_KINDS = ['text', 'photo', 'testimony', 'prayer_request', 'devotion'] as const;
 const PAGE = 20;
 const uuid = z.string().uuid();
 
@@ -40,13 +40,14 @@ const COLUMNS = [
 ];
 
 type Row = Record<string, any>;
-function shape(row: Row, mine: Set<string>, userId?: string) {
+function shape(row: Row, mine: Set<string>, userId?: string, photos: Map<string, { id: string; url: string }[]> = new Map()) {
   return {
     id: row.id,
     kind: row.kind,
     title: row.title,
     body: row.body,
     verses: row.scripture_refs,
+    photos: photos.get(row.id) ?? [],
     amens: row.reaction_count,
     comments: row.comment_count,
     commentsOn: row.comments_enabled,
@@ -68,6 +69,17 @@ function shape(row: Row, mine: Set<string>, userId?: string) {
         }
       : null,
   };
+}
+
+/** Photos on posts: only files that passed every check ("ready"). */
+async function photosFor(deps: Deps, ids: string[]): Promise<Map<string, { id: string; url: string }[]>> {
+  const out = new Map<string, { id: string; url: string }[]>();
+  if (ids.length === 0) return out;
+  const rows = await deps.db('post_media').join('media_assets', 'media_assets.id', 'post_media.media_id')
+    .whereIn('post_media.post_id', ids).where('media_assets.status', 'ready').orderBy('post_media.position')
+    .select('post_media.post_id', 'media_assets.id');
+  for (const r of rows) out.set(r.post_id, [...(out.get(r.post_id) ?? []), { id: r.id, url: `/v1/media/${r.id}` }]);
+  return out;
 }
 
 async function amenedBy(deps: Deps, userId: string | undefined, ids: string[]): Promise<Set<string>> {
@@ -93,9 +105,10 @@ export function socialRoutes(deps: Deps): Router {
     const more = rows.length > PAGE;
     const page = rows.slice(0, PAGE);
     const mine = await amenedBy(deps, req.auth?.userId, page.map((p) => p.id));
+    const photos = await photosFor(deps, page.map((p) => p.id));
     const last = page.at(-1);
     res.json({
-      posts: page.map((p) => shape(p, mine, req.auth?.userId)),
+      posts: page.map((p) => shape(p, mine, req.auth?.userId, photos)),
       next: more && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null,
     });
   });
@@ -104,7 +117,7 @@ export function socialRoutes(deps: Deps): Router {
     const id = uuid.parse(req.params.id);
     const row: Row | undefined = await visiblePosts(deps).where('posts.id', id).first(COLUMNS);
     if (!row) throw new HttpError(404, 'not_found', 'This post is not available.');
-    res.json({ post: shape(row, await amenedBy(deps, req.auth?.userId, [id]), req.auth?.userId) });
+    res.json({ post: shape(row, await amenedBy(deps, req.auth?.userId, [id]), req.auth?.userId, await photosFor(deps, [id])) });
   });
 
   // New post. Adults only for now: under-18s can read and say Amen, and their own posting comes with the teen safety rules.
@@ -112,25 +125,37 @@ export function socialRoutes(deps: Deps): Router {
     const body = z.strictObject({
       kind: z.enum(PERSON_KINDS).default('text'),
       title: z.string().trim().max(120).optional(),
-      body: z.string().trim().min(2).max(2000),
+      body: z.string().trim().max(2000).default(''),
       verses: z.array(z.string().regex(/^[A-Z0-9]{3}\.\d{1,3}\.\d{1,3}(-[A-Z0-9]{3}\.\d{1,3}\.\d{1,3})?$/)).max(5).default([]),
-    }).parse(req.body);
+      mediaIds: z.array(uuid).max(4).default([]),
+    }).refine((b) => b.body.length >= 2 || b.mediaIds.length > 0, { message: 'Write a few words or add a photo.', path: ['body'] }).parse(req.body);
     const user = await deps.db('users').where({ id: req.auth!.userId }).first('birth_date');
     if (!user?.birth_date || ageInYears(toIsoDate(user.birth_date)) < ADULT_AGE) {
       throw new HttpError(403, 'adults_only', 'Posting is for people aged 18 and over for now. You can read, say Amen and comment.');
     }
     await limit(deps, `post:day:${req.auth!.userId}`, 20, 86400);
-    const [post] = await deps.db('posts').insert({
-      author_user_id: req.auth!.userId,
-      kind: body.kind,
-      title: body.title || null,
-      body: body.body,
-      scripture_refs: body.verses,
-      visibility: 'public',
-      status: 'published',
-      published_at: new Date(),
-    }).returning('id');
-    res.status(201).json({ id: post.id });
+    const ids = [...new Set(body.mediaIds)];
+    const id = await deps.db.transaction(async (trx) => {
+      if (ids.length) {
+        // Only your own pictures that passed every check, and not already used by another post.
+        const ok = await trx('media_assets').whereIn('id', ids).where({ uploader_id: req.auth!.userId, kind: 'image', status: 'ready' })
+          .whereNotIn('id', trx('post_media').select('media_id')).forUpdate().select('id');
+        if (ok.length !== ids.length) throw new HttpError(422, 'bad_media', 'One of the photos is not ready or is not yours.');
+      }
+      const [post] = await trx('posts').insert({
+        author_user_id: req.auth!.userId,
+        kind: body.kind === 'text' && ids.length ? 'photo' : body.kind,
+        title: body.title || null,
+        body: body.body || null,
+        scripture_refs: body.verses,
+        visibility: 'public',
+        status: 'published',
+        published_at: new Date(),
+      }).returning('id');
+      if (ids.length) await trx('post_media').insert(ids.map((mediaId, position) => ({ post_id: post.id, media_id: mediaId, position })));
+      return post.id as string;
+    });
+    res.status(201).json({ id });
   });
 
   r.delete('/posts/:id', requireAuth, async (req, res) => {
@@ -249,8 +274,9 @@ export function socialRoutes(deps: Deps): Router {
     const rows: Row[] = await query;
     const page = rows.slice(0, PAGE);
     const mine = await amenedBy(deps, req.auth?.userId, page.map((p) => p.id));
+    const photos = await photosFor(deps, page.map((p) => p.id));
     const last = page.at(-1);
-    res.json({ posts: page.map((p) => shape(p, mine, req.auth?.userId)), next: rows.length > PAGE && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null });
+    res.json({ posts: page.map((p) => shape(p, mine, req.auth?.userId, photos)), next: rows.length > PAGE && last ? `${new Date(last.published_at).toISOString()}_${last.id}` : null });
   });
 
   // The churches I follow or belong to.

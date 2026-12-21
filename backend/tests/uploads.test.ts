@@ -190,4 +190,40 @@ describe('uploads', () => {
     const big = Buffer.concat([jpeg().subarray(0, 30), Buffer.alloc(9 * 1024 * 1024, 1)]);
     expect([413, 422]).toContain((await put(owner.token, big, '?kind=image')).status);
   });
+
+  it('puts photos on posts: only your own checked pictures, shown to everyone only while the post is public', async () => {
+    const owner = await newUser('mpiga@example.com', '+255712000607');
+    const other = await newUser('jirani2@example.com', '+255712000608');
+    expect((await request(ctx.app).get('/v1/uploads/status')).body.enabled).toBe(true);
+    const a = await put(owner.token, jpeg(), '?kind=image');
+    const b = await put(owner.token, png(), '?kind=image');
+    const doc = await put(owner.token, pdf(), '?kind=document');
+    expect([a.status, b.status, doc.status]).toEqual([201, 201, 201]);
+    // not on a post yet: nobody else can see it
+    expect((await request(ctx.app).get(a.body.url)).status).toBe(404);
+    expect((await request(ctx.app).get(a.body.url).set(auth(other.token))).status).toBe(404);
+
+    const mine = (t: string, extra: object) => request(ctx.app).post('/v1/posts').set(auth(t)).send({ body: 'Asante Mungu kwa siku hii', ...extra });
+    expect((await mine(other.token, { mediaIds: [a.body.id] })).status).toBe(422); // not their picture
+    expect((await mine(owner.token, { mediaIds: [doc.body.id] })).status).toBe(422); // a PDF is not a photo
+    expect((await mine(owner.token, { mediaIds: ['6f2f2f2f-2f2f-4f2f-8f2f-2f2f2f2f2f2f'] })).status).toBe(422);
+    expect((await mine(owner.token, { body: '', mediaIds: [] })).status).toBe(400);
+    const post = await mine(owner.token, { mediaIds: [a.body.id, b.body.id] });
+    expect(post.status).toBe(201);
+    expect((await mine(owner.token, { mediaIds: [a.body.id] })).status).toBe(422); // already used
+
+    const feed = await request(ctx.app).get('/v1/feed');
+    const p = feed.body.posts.find((x: { id: string }) => x.id === post.body.id);
+    expect(p.kind).toBe('photo');
+    expect(p.photos.map((x: { id: string }) => x.id)).toEqual([a.body.id, b.body.id]);
+    const open = await request(ctx.app).get(p.photos[0].url); // no sign-in needed
+    expect(open.status).toBe(200);
+    expect(open.headers['x-content-type-options']).toBe('nosniff');
+    expect(open.headers['content-security-policy']).toContain('sandbox');
+    expect((await request(ctx.app).get(`/v1/media/${doc.body.id}`)).status).toBe(404); // PDF was never on a post
+
+    expect((await request(ctx.app).delete(`/v1/posts/${post.body.id}`).set(auth(owner.token))).status).toBe(204);
+    expect((await request(ctx.app).get(p.photos[0].url)).status).toBe(404);
+    expect((await request(ctx.app).get(p.photos[0].url).set(auth(owner.token))).status).toBe(200); // still yours
+  });
 });

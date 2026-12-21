@@ -21,6 +21,21 @@ Express 5 + TypeScript + PostgreSQL (Knex) + Redis. Sign-in is Fukweni's own aut
 
 In development, sign-in codes are printed in the server log (`SMS_PROVIDER=console`). Production refuses that.
 
+## Uploads and the antivirus (ClamAV)
+
+Uploads are OFF by default (`UPLOADS_ENABLED=off`). Every file is checked by our own rules and then scanned by ClamAV.
+A file that has not been scanned is never shown. Production refuses to turn uploads on without ClamAV.
+
+To try it on your computer:
+
+1. Install Docker Desktop. In `.env` set `DB_PASSWORD` to something long.
+2. `docker compose up -d clamav` (the first start downloads the virus list; wait 3 to 5 minutes until `docker compose ps` says `healthy`).
+3. In `.env` set `UPLOADS_ENABLED=on`, `MALWARE_SCAN=clamd`, `CLAMD_HOST=127.0.0.1` (and leave `CLAMD_PORT=3310`).
+4. Start the API. Test the scanner: upload the harmless EICAR test text file; it must be refused as a virus.
+5. In production run `npm run uploads:rescan` every 5 minutes (files that waited because the scanner was down get scanned then).
+
+`docker compose up -d` with no name also starts PostgreSQL and Redis, so you do not need to install them.
+
 ## Test
 
 Tests need an empty test database (it is wiped on every run) and Redis.

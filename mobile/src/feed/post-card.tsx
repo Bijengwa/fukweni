@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Image, Pressable, Share, Text, View } from 'react-native';
 
 import { verseLabel } from '@/bible/books';
-import { api, ApiError, errorText } from '@/auth/api';
+import { api, ApiError, errorText, mediaUrl } from '@/auth/api';
 import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
 import { usePalette } from '@/auth/kit';
@@ -85,6 +85,13 @@ export function PostCard({ post, onChange, detail }: { post: Post; onChange: (p:
         {post.title ? <Text style={{ fontSize: 17, fontWeight: '700', color: p.text }}>{post.title}</Text> : null}
         {post.body ? <Text numberOfLines={detail ? undefined : 6} style={{ fontSize: 15, lineHeight: 22, color: p.text }}>{post.body}</Text> : null}
       </Pressable>
+      {post.photos?.length ? (
+        <Pressable onPress={open} disabled={detail} accessibilityRole="image" accessibilityLabel={L('Photos on this post', 'Picha za chapisho hili')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderRadius: 12, overflow: 'hidden' }}>
+          {post.photos.map((ph, i) => (
+            <Image key={ph.id} source={{ uri: mediaUrl(ph.url) }} resizeMode="cover" style={{ width: post.photos.length === 1 || (post.photos.length === 3 && i === 0) ? '100%' : '49.5%', aspectRatio: post.photos.length === 1 ? 4 / 3 : 1, backgroundColor: p.tealSoft }} />
+          ))}
+        </Pressable>
+      ) : null}
       {s ? (
         <View style={{ gap: 6, borderRadius: 12, backgroundColor: p.sea1, padding: 10 }}>
           {s.preacher ? <Text style={{ fontSize: 13, color: p.text2 }}>{L('Preacher', 'Mhubiri')}: {s.preacher}</Text> : null}

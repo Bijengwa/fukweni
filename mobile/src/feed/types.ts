@@ -1,9 +1,10 @@
 export type Post = {
   id: string;
-  kind: 'text' | 'testimony' | 'prayer_request' | 'devotion' | 'sermon' | 'announcement' | 'event';
+  kind: 'text' | 'photo' | 'testimony' | 'prayer_request' | 'devotion' | 'sermon' | 'announcement' | 'event';
   title: string | null;
   body: string | null;
   verses: string[];
+  photos: { id: string; url: string }[];
   amens: number;
   comments: number;
   commentsOn: boolean;
@@ -17,6 +18,7 @@ export type Post = {
 
 export const KIND_LABEL: Record<Post['kind'], { en: string; sw: string }> = {
   text: { en: 'Post', sw: 'Chapisho' },
+  photo: { en: 'Photo', sw: 'Picha' },
   testimony: { en: 'Testimony', sw: 'Ushuhuda' },
   prayer_request: { en: 'Prayer request', sw: 'Ombi la maombi' },
   devotion: { en: 'Devotion', sw: 'Tafakari' },
