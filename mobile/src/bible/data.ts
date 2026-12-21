@@ -1,25 +1,28 @@
 import { BOOKS } from './books';
 
 // King James Version, public domain. Bundled in the app so it reads offline. Loaded the first time it is needed.
-let kjv: Record<string, string[][]> | null = null;
-function text(): Record<string, string[][]> {
-  kjv ??= require('../../assets/bible/kjv.json') as Record<string, string[][]>;
-  return kjv;
+// Swahili: Biblica(R) Open Kiswahili Contemporary Scriptures (Toleo Wazi Neno), CC BY-SA 4.0. See assets/bible/OPEN-NENO-LICENSE.txt.
+export type Version = 'kjv' | 'onmm';
+type Text = Record<string, string[][]>;
+const loaded: Partial<Record<Version, Text>> = {};
+function text(version: Version = 'kjv'): Text {
+  loaded[version] ??= (version === 'onmm' ? require('../../assets/bible/swhonmm.json') : require('../../assets/bible/kjv.json')) as Text;
+  return loaded[version]!;
 }
 
-export function chapterVerses(code: string, chapter: number): string[] {
-  return text()[code]?.[chapter - 1] ?? [];
+export function chapterVerses(code: string, chapter: number, version: Version = 'kjv'): string[] {
+  return text(version)[code]?.[chapter - 1] ?? [];
 }
 
 export type Hit = { code: string; chapter: number; verse: number; text: string };
 
 /** Words search: every word must appear in the verse. At most 60 results, in Bible order. */
-export function searchBible(query: string, limit = 60): Hit[] {
+export function searchBible(query: string, limit = 60, version: Version = 'kjv'): Hit[] {
   const words = query.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
   if (!words.length) return [];
   const out: Hit[] = [];
   for (const b of BOOKS) {
-    const chapters = text()[b.code] ?? [];
+    const chapters = text(version)[b.code] ?? [];
     for (let c = 0; c < chapters.length; c++) {
       const verses = chapters[c]!;
       for (let v = 0; v < verses.length; v++) {

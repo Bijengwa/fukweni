@@ -8,7 +8,8 @@ import { Icon, usePalette } from '@/auth/kit';
 import { BOOKS, bookOf, verseLabel } from './books';
 import { searchBible } from './data';
 import { doneDays, planOf } from './plans';
-import { useBibleData } from './store';
+import { Credit, VERSION_NAME } from './credit';
+import { effectiveVersion, useBibleData } from './store';
 import { useTheme } from '@/hooks/use-theme';
 
 /** The Bible tab: search, continue reading, and the 66 books. */
@@ -17,11 +18,12 @@ export function BibleHome() {
   const theme = useTheme();
   const { lang } = useT();
   const router = useRouter();
-  const { data } = useBibleData();
+  const { data, setVersion } = useBibleData();
+  const version = effectiveVersion(data, lang);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const L = (en: string, sw: string) => (lang === 'sw' ? sw : en);
-  const results = useMemo(() => (query.trim().length >= 3 ? searchBible(query) : []), [query]);
+  const results = useMemo(() => (query.trim().length >= 3 ? searchBible(query, 60, version) : []), [query, version]);
   const go = (code: string, chapter: number, verse?: number) => router.push({ pathname: '/reader', params: { ref: `${code}.${chapter}${verse ? `.${verse}` : ''}` } } as never);
   const readCount = Object.keys(data.read).length;
   const lastBook = data.last ? bookOf(data.last.code) : undefined;
@@ -60,7 +62,14 @@ export function BibleHome() {
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: p.card, borderBottomWidth: 1, borderBottomColor: p.line }}>
         <View style={{ paddingHorizontal: 14, paddingBottom: 10, gap: 8 }}>
-          <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800', color: p.text, minHeight: 44, paddingTop: 10 }}>{L('Bible', 'Biblia')} <Text style={{ fontSize: 13, color: p.text2, fontWeight: '600' }}>KJV</Text></Text>
+          <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '800', color: p.text, minHeight: 44, paddingTop: 10 }}>{L('Bible', 'Biblia')} <Text style={{ fontSize: 13, color: p.text2, fontWeight: '600' }}>{VERSION_NAME[version].short}</Text></Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(['kjv', 'onmm'] as const).map((v) => (
+              <Pressable key={v} onPress={() => void setVersion(v)} accessibilityRole="button" accessibilityState={{ selected: version === v }} style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1.5, borderColor: version === v ? p.teal : p.line, backgroundColor: version === v ? p.teal : p.card, justifyContent: 'center' }}>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: version === v ? p.onTeal : p.text }}>{VERSION_NAME[v][lang]}</Text>
+              </Pressable>
+            ))}
+          </View>
           <TextInput
             accessibilityLabel={L('Search the Bible', 'Tafuta kwenye Biblia')}
             placeholder={L('Search words, for example “shepherd”', 'Tafuta maneno, mfano “shepherd”')}
@@ -116,6 +125,7 @@ export function BibleHome() {
             </Text>
             {section(L('Old Testament', 'Agano la Kale'), true)}
             {section(L('New Testament', 'Agano Jipya'), false)}
+            <View style={{ paddingHorizontal: 4 }}><Credit version={version} lang={lang} /></View>
           </>
         )}
       </ScrollView>

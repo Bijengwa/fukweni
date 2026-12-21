@@ -9,7 +9,8 @@ import { Icon, usePalette } from '@/auth/kit';
 import { useTheme } from '@/hooks/use-theme';
 import { BOOKS, bookOf, verseLabel } from './books';
 import { chapterVerses, parseRef } from './data';
-import { useBibleData, type Highlight } from './store';
+import { Credit, VERSION_NAME } from './credit';
+import { effectiveVersion, useBibleData, type Highlight } from './store';
 
 const COLOURS: Record<Highlight, { light: string; dark: string }> = {
   gold: { light: '#FCE8A6', dark: '#5C4A0F' },
@@ -30,7 +31,8 @@ export function Reader() {
   const dark = theme.background === '#07171D';
   const { lang } = useT();
   const router = useRouter();
-  const { data, setHighlight, setNote, markRead, unmarkRead, setLast } = useBibleData();
+  const { data, setHighlight, setNote, markRead, unmarkRead, setLast, setVersion } = useBibleData();
+  const version = effectiveVersion(data, lang);
   const [picked, setPicked] = useState<number | null>(target.verse ?? null);
   const [noteText, setNoteText] = useState('');
   const [editing, setEditing] = useState(false);
@@ -39,7 +41,7 @@ export function Reader() {
   const ys = useRef<Record<number, number>>({});
   const L = (en: string, sw: string) => (lang === 'sw' ? sw : en);
   const b = bookOf(code)!;
-  const verses = chapterVerses(code, chapter);
+  const verses = chapterVerses(code, chapter, version);
   const chapterKey = `${code}.${chapter}`;
   const isRead = !!data.read[chapterKey];
 
@@ -70,7 +72,7 @@ export function Reader() {
     setNoteText(data.notes[vref(v)] ?? '');
   };
   const label = (v: number) => verseLabel(vref(v), lang);
-  const textOf = (v: number) => `“${verses[v - 1]}” — ${label(v)} (KJV)`;
+  const textOf = (v: number) => `“${verses[v - 1]}” — ${label(v)} (${VERSION_NAME[version].short === 'Neno' ? 'Neno' : 'KJV'})`;
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
@@ -80,12 +82,15 @@ export function Reader() {
             <Icon name="back" color={p.text} />
           </Pressable>
           <Text accessibilityRole="header" style={{ flex: 1, fontSize: 18, fontWeight: '800', color: p.text }}>{b[lang]} {chapter}</Text>
-          <Text style={{ fontSize: 12, color: p.text2, paddingRight: 10 }}>KJV</Text>
+          <Pressable onPress={() => void setVersion(version === 'kjv' ? 'onmm' : 'kjv')} accessibilityRole="button" accessibilityLabel={L(`Bible: ${VERSION_NAME[version].en}. Tap to change.`, `Biblia: ${VERSION_NAME[version].sw}. Gusa kubadilisha.`)} style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1.5, borderColor: p.teal, justifyContent: 'center', marginRight: 6 }}>
+            <Text style={{ fontSize: 13, fontWeight: '800', color: p.tealInk }}>{VERSION_NAME[version].short}</Text>
+          </Pressable>
         </View>
       </SafeAreaView>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 14, paddingBottom: 40, gap: 4 }}>
         {verses.map((text, i) => {
           const v = i + 1;
+          if (!text) return null; // a verse some translations leave out
           const colour = data.highlights[vref(v)];
           const on = picked === v;
           return (
@@ -98,6 +103,7 @@ export function Reader() {
             </Pressable>
           );
         })}
+        <View style={{ marginTop: 12, paddingHorizontal: 6 }}><Credit version={version} lang={lang} /></View>
         <View style={{ marginTop: 16, gap: 10 }}>
           <Pressable onPress={() => (isRead ? unmarkRead(chapterKey) : markRead(chapterKey))} accessibilityRole="button" style={{ minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: isRead ? p.successBg : p.teal }}>
             <Text style={{ fontWeight: '800', color: isRead ? p.success : p.onTeal }}>{isRead ? `✓ ${L('Marked as read', 'Imewekwa kuwa imesomwa')}` : L('Mark chapter as read', 'Weka sura kuwa imesomwa')}</Text>

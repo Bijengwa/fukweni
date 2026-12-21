@@ -7,6 +7,8 @@ import { Page } from '@/profile/settings';
 import { SERIF, useTokens } from '@/profile/tokens';
 import { bookOf, verseLabel } from './books';
 import { makeQuiz } from './quiz';
+import { Credit } from './credit';
+import { effectiveVersion, useBibleData } from './store';
 
 const KEY = 'fukweni.quiz.best.v1';
 
@@ -15,8 +17,10 @@ export function QuizScreen() {
   const t = useTokens();
   const { lang } = useT();
   const L = (en: string, sw: string) => (lang === 'sw' ? sw : en);
+  const { data } = useBibleData();
+  const version = effectiveVersion(data, lang);
   const [round, setRound] = useState(0);
-  const qs = useMemo(() => makeQuiz(), [round]); // eslint-disable-line react-hooks/exhaustive-deps
+  const qs = useMemo(() => makeQuiz(10, Math.random, version), [round, version]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -69,6 +73,7 @@ export function QuizScreen() {
           </Pressable>
         );
       })}
+      <Credit version={version} lang={lang} />
       {picked ? (
         <>
           <Text style={{ color: t.muted }}>{verseLabel(q.ref, lang)}</Text>

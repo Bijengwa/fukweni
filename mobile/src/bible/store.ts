@@ -9,6 +9,7 @@ export type BibleData = {
   notes: Record<string, string>;
   read: Record<string, string>; // "PSA.23" -> ISO date
   last?: { code: string; chapter: number };
+  version?: 'kjv' | 'onmm'; // the Bible you chose; if not chosen, it follows the app language
   plan?: { id: string; start: string }; // the reading plan you picked, and the day you began
 };
 const KEY = 'fukweni.bible.v1';
@@ -65,6 +66,7 @@ export function useBibleData() {
         delete read[chapterKey];
         return { ...d, read };
       }),
+    setVersion: (version: 'kjv' | 'onmm') => update((d) => ({ ...d, version })),
     startPlan: (id: string) => update((d) => ({ ...d, plan: { id, start: new Date().toISOString().slice(0, 10) } })),
     stopPlan: () =>
       update((d) => {
@@ -73,4 +75,9 @@ export function useBibleData() {
       }),
     setLast: (code: string, chapter: number) => update((d) => ({ ...d, last: { code, chapter } })),
   };
+}
+
+/** The Bible to read: your choice, or Swahili when the app is in Swahili and English (KJV) otherwise. */
+export function effectiveVersion(data: BibleData, lang: 'en' | 'sw'): 'kjv' | 'onmm' {
+  return data.version ?? (lang === 'sw' ? 'onmm' : 'kjv');
 }

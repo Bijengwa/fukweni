@@ -1,5 +1,5 @@
 import { BOOKS } from './books';
-import { chapterVerses } from './data';
+import { chapterVerses, type Version } from './data';
 
 // Bible quiz: "Which book is this verse from?" using well-known verses. Everything is made on the phone.
 const VERSES = [
@@ -22,10 +22,10 @@ function shuffle<T>(a: T[], rnd = Math.random): T[] {
 }
 
 /** Ten questions, each with four books to pick from (only one is right). */
-export function makeQuiz(count = 10, rnd = Math.random): Question[] {
+export function makeQuiz(count = 10, rnd = Math.random, version: Version = 'kjv'): Question[] {
   return shuffle(VERSES, rnd).slice(0, count).flatMap((ref) => {
     const [code, ch, v] = ref.split('.');
-    const text = chapterVerses(code, Number(ch))[Number(v) - 1];
+    const text = chapterVerses(code, Number(ch), version)[Number(v) - 1];
     if (!text) return [];
     const wrong = shuffle(BOOKS.filter((b) => b.code !== code), rnd).slice(0, 3).map((b) => b.code);
     return [{ ref, text, options: shuffle([code, ...wrong], rnd), answer: code }];
