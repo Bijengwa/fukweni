@@ -44,9 +44,9 @@ export function createApp(deps: Deps) {
               req: (r: { method: string; url: string }) => `${r.method} ${r.url}`,
               res: (r: { statusCode: number }) => r.statusCode,
             },
-            customSuccessMessage: (req: { method?: string; url?: string }, res: { statusCode: number }) => `${req.method} ${req.url} -> ${res.statusCode}`,
-            customErrorMessage: (req: { method?: string; url?: string }, res: { statusCode: number }) => `${req.method} ${req.url} -> ${res.statusCode}`,
-            customLogLevel: (_req: unknown, res: { statusCode: number }) => (res.statusCode >= 500 ? 'error' : 'info'),
+            customSuccessMessage: (req: { method?: string; url?: string; originalUrl?: string }, res: { statusCode: number }) => `${req.method} ${req.originalUrl ?? req.url} -> ${res.statusCode}`,
+            customErrorMessage: (req: { method?: string; url?: string; originalUrl?: string }, res: { statusCode: number }) => `${req.method} ${req.originalUrl ?? req.url} -> ${res.statusCode}`,
+            customLogLevel: (_req: unknown, res: { statusCode: number }) => (res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info'),
           }),
     }),
   );

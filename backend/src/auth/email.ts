@@ -1,5 +1,5 @@
 import type { Config } from '../config.js';
-import { logger } from '../lib/logger.js';
+import { devCode } from '../lib/devConsole.js';
 
 export interface EmailSender {
   /** false when no email service is set up: email can be saved but not verified or used for recovery. */
@@ -13,11 +13,8 @@ export function createEmailSender(config: Config): EmailSender {
     return {
       enabled: true,
       async send(to, subject, text) {
-        const [name, domain] = to.split('@');
-        const code = /\b\d{6}\b/.exec(text)?.[0];
-        // Development only. One short line so the code is easy to find in the terminal.
-        console.log(`\n>>> CODE ${code ?? '(no code)'}  (email to ${(name ?? '').slice(0, 2)}...@${domain})\n`);
-        logger.warn({ subject }, 'DEV EMAIL (not sent). The code is in the >>> CODE line above.');
+        // Development only: shown in a clear box and saved in dev-codes.log (see lib/devConsole.ts).
+        devCode({ channel: 'EMAIL', to, code: /\b\d{6}\b/.exec(text)?.[0], what: subject });
       },
     };
   }

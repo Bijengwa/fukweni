@@ -21,6 +21,18 @@ Express 5 + TypeScript + PostgreSQL (Knex) + Redis. Sign-in is Fukweni's own aut
 
 In development, sign-in codes are printed in the server log (`SMS_PROVIDER=console`). Production refuses that.
 
+### Reading the logs and finding codes (development)
+
+- `npm run dev` shows one coloured line per request, like `10:57:51 INFO: GET /v1/feed -> 200 (150 ms)`.
+  A failed request (4xx) is yellow, a server error is red. Set `LOG_FORMAT=json` to get the raw JSON again.
+  If you only see JSON, run `npm install` (it installs `pino-pretty`). Production always writes JSON.
+- Every mocked SMS or email with a code shows in a green box, apart from the request lines, and is also saved in
+  `backend/dev-codes.log` (newest at the bottom). Open that file if you missed the box.
+- If you ask for a password reset and NO box appears, a yellow "DEV NOTE" box tells you why. The usual reason: no
+  account has that email as a verified email. The app gives the same answer for every email on purpose, so nobody can
+  find out who has an account.
+- None of this runs in production or in tests, and `dev-codes.log` is never committed.
+
 ## Uploads and the antivirus (ClamAV)
 
 Uploads are OFF by default (`UPLOADS_ENABLED=off`). Every file is checked by our own rules and then scanned by ClamAV.

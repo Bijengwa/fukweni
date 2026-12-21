@@ -1,5 +1,5 @@
 import type { Config } from '../config.js';
-import { logger } from '../lib/logger.js';
+import { devCode } from '../lib/devConsole.js';
 
 export interface SmsSender {
   send(to: string, message: string): Promise<void>;
@@ -18,10 +18,8 @@ export function createSmsSender(config: Config): SmsSender {
   // Development only (refused in production by config). Prints the message to the server console.
   return {
     async send(to, message) {
-      const code = /\b\d{6}\b/.exec(message)?.[0];
-      // Development only. One short line so the code is easy to find in the terminal.
-      console.log(`\n>>> CODE ${code ?? '(no code)'}  (SMS to ${to.slice(0, 7)}...)\n`);
-      logger.warn('DEV SMS (not sent). The code is in the >>> CODE line above.');
+      // Development only: shown in a clear box and saved in dev-codes.log (see lib/devConsole.ts).
+      devCode({ channel: 'SMS', to, code: /\b\d{6}\b/.exec(message)?.[0], what: 'sign-in or phone check' });
     },
   };
 }

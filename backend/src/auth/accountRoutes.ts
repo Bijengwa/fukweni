@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { Router, type Request } from 'express';
 import type { Knex } from 'knex';
 import { z } from 'zod';
+import { devNote } from '../lib/devConsole.js';
 import type { Deps } from '../lib/deps.js';
 import { HttpError } from '../lib/errors.js';
 import { normalizePhone } from '../lib/phone.js';
@@ -305,7 +306,13 @@ export function accountRoutes(deps: Deps): Router {
     const requestId = randomToken(16);
     const reply = { requestId, sentTo: maskEmail(body.email), expiresIn: RESET_CODE_TTL, resendAfter: 60 };
     const user = await deps.db('users').whereRaw('email = ?', [body.email]).where({ email_verified: true }).first();
-    if (!user || user.status !== 'active' || !deps.email.enabled) return res.status(202).json(reply);
+    if (!user || user.status !== 'active' || !deps.email.enabled) {
+      // The reply is the same for every email, so nobody can find out who has an account. In development we say why no code came.
+      if (deps.config.NODE_ENV === 'development') {
+        devNote('Password reset: no code was sent', !deps.email.enabled ? 'EMAIL_PROVIDER is not "console" in .env.' : !user ? `No account with a VERIFIED email "${body.email}". Sign up first, or verify the email, then try again.` : 'This account is not active.');
+      }
+      return res.status(202).json(reply);
+    }
     const perUser = await hit(deps.redis, `forgot:user:${user.id}`, 5, 3600);
     if (!perUser.allowed) return res.status(202).json(reply);
     const code = generateOtp();
