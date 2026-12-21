@@ -1,13 +1,18 @@
+import { useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
-
-import { useIsClient } from './use-is-client';
+import { usePrefs } from '@/prefs/store';
 
 /**
- * Web is rendered on the server first, where the colour scheme is unknown.
- * Use 'light' for that first render, then the real value once running in the browser.
+ * To support static rendering, this value needs to be re-calculated on the client side for web.
+ * The person's choice in Settings wins; by default the phone's own setting is followed.
  */
-export function useColorScheme() {
-  const client = useIsClient();
-  const colorScheme = useRNColorScheme();
-  return client ? colorScheme : 'light';
+export function useColorScheme(): 'light' | 'dark' {
+  const [hasHydrated, setHasHydrated] = useState(false);
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
+  const system = useRNColorScheme();
+  const { prefs } = usePrefs();
+  if (prefs.theme === 'light' || prefs.theme === 'dark') return prefs.theme;
+  return hasHydrated && system === 'dark' ? 'dark' : 'light';
 }

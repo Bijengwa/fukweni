@@ -1,0 +1,48 @@
+# One command for the helpers Fukweni needs: PostgreSQL (with PostGIS), Redis and the ClamAV antivirus.
+#   docker compose up -d            everything
+#   docker compose up -d clamav     only the antivirus (for testing uploads)
+# Everything listens on 127.0.0.1 only, so nothing outside this computer can reach it.
+# Set DB_PASSWORD in your .env first (docker compose reads it from there).
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-fukweni}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Put DB_PASSWORD in backend/.env first}
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      retries: 6
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports: ['127.0.0.1:6379:6379']
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    ports: ['127.0.0.1:3310:3310']
+    volumes:
+      - ./docker/clamd.conf:/etc/clamav/clamd.conf:ro
+      - clamdb:/var/lib/clamav
+    environment:
+      CLAMAV_NO_FRESHCLAMD: 'false' # keeps the virus list up to date by itself
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      retries: 10
+      start_period: 300s # the first start downloads the virus list, which takes a few minutes
+    deploy:
+      resources:
+        limits:
+          memory: 3g # ClamAV needs about 1.5 GB to hold its virus list
+
+volumes:
+  pgdata:
+  clamdb:

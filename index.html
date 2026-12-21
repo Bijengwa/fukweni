@@ -515,6 +515,39 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;bac
   </div>
 </sc-if>
 
+<sc-if value="{{is.guest}}" hint-placeholder-val="{{ false }}">
+  <div style="position: relative; height: 150px; background: #0E7490; overflow: hidden">
+    <svg width="390" height="150" viewBox="0 0 390 150" fill="none" aria-hidden="true" style="position: absolute; inset: 0"><path d="M0 70C60 44 120 92 190 72S310 38 390 62V150H0Z" fill="#1491AD"></path><path d="M0 102C70 82 140 122 210 102S330 76 390 94V150H0Z" fill="#38B6D1"></path><path d="M0 128C80 116 150 140 220 128S340 112 390 122V150H0Z" fill="#9FE3F0"></path></svg>
+    <button type="button" aria-label="Settings" onClick="{{guest.settings}}" style="position: absolute; right: 10px; top: 50px; width: 38px; height: 38px; border-radius: 19px; border: none; background: rgba(0, 0, 0, 0.25); color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"></path></svg></button>
+  </div>
+  <div style="background: {{c.bg}}; display: flex; flex-direction: column; align-items: center; padding: 0 24px 20px">
+    <div style="position: relative; width: 88px; height: 88px; margin-top: -44px">
+      <span style="width: 88px; height: 88px; border-radius: 44px; background: {{c.soft}}; border: 4px solid {{c.bg}}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: {{c.accent}}"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"></path></svg></span>
+      <span style="position: absolute; right: 0; bottom: 2px; width: 28px; height: 28px; border-radius: 14px; border: 2px solid {{c.bg}}; background: {{c.accent}}; color: {{c.onAccent}}; display: flex; align-items: center; justify-content: center; box-sizing: border-box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span>
+    </div>
+    <h1 style="margin: 14px 0 0; font-family: Literata, Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-align: center">Sign in to see your profile</h1>
+    <p style="margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: {{c.muted}}; text-align: center">Your posts, your church and your reading streak are kept here. The rest of Fukweni stays open to you.</p>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 20px">
+      <button type="button" onClick="{{guest.signin}}" style="height: 52px; border: none; border-radius: 26px; background: {{c.accent}}; color: {{c.onAccent}}; font-size: 16px; font-weight: 700; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Sign in</button>
+      <button type="button" onClick="{{guest.register}}" style="height: 52px; border-radius: 26px; background: {{c.surface}}; border: 1.5px solid {{c.accent}}; box-sizing: border-box; color: {{c.accent}}; font-size: 16px; font-weight: 700">Create an account</button>
+    </div>
+    <div style="width: 100%; box-sizing: border-box; margin-top: 20px; background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 16px; padding: 4px 14px">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid {{c.line}}">
+        <span style="width: 32px; height: 32px; border-radius: 9px; background: {{c.soft}}; color: {{c.accent}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.5 7.2L4 21l1.8-5.5A8 8 0 1121 12z"></path></svg></span>
+        <span style="font-size: 14px; font-weight: 600">Post, comment and ask questions</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid {{c.line}}">
+        <span style="width: 32px; height: 32px; border-radius: 9px; background: {{c.soft}}; color: {{c.accent}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"></path><path d="M12 6v6M9.5 8.5h5"></path></svg></span>
+        <span style="font-size: 14px; font-weight: 600">Follow and check in at your church</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+        <span style="width: 32px; height: 32px; border-radius: 9px; background: {{c.soft}}; color: {{c.accent}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 014 4v11a3 3 0 00-3-3H2z"></path><path d="M22 5h-6a4 4 0 00-4 4v11a3 3 0 013-3h7z"></path></svg></span>
+        <span style="font-size: 14px; font-weight: 600">Save verses and keep your streak</span>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{is.me}}" hint-placeholder-val="{{ false }}">
   <div style="position: relative; height: 150px; background: #0E7490; overflow: hidden">
     <svg width="390" height="150" viewBox="0 0 390 150" fill="none" aria-hidden="true" style="position: absolute; inset: 0"><path d="M0 70C60 44 120 92 190 72S310 38 390 62V150H0Z" fill="#1491AD"></path><path d="M0 102C70 82 140 122 210 102S330 76 390 94V150H0Z" fill="#38B6D1"></path><path d="M0 128C80 116 150 140 220 128S340 112 390 122V150H0Z" fill="#9FE3F0"></path></svg>
@@ -541,6 +574,16 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;bac
       <span style="font-size: 20px; font-weight: 700">{{me.name}}</span>
       <span style="font-size: 13px; color: {{c.muted}}">@{{me.user}} · Member, AGAPE Kunduchi · Media team</span>
     </div>
+    <sc-if value="{{phoneBanner.on}}" hint-placeholder-val="{{ false }}">
+    <div style="background: {{c.warnBg}}; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 14px; font-weight: 700; color: {{c.warn}}">Verify your phone · {{phoneBanner.left}} left</span>
+      <span style="font-size: 12.5px; line-height: 1.4; color: {{c.warn}}">After 24 hours Fukweni asks for the code before you can continue.</span>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button type="button" onClick="{{phoneBanner.verify}}" style="height: 34px; padding: 0 14px; border-radius: 17px; border: none; background: {{c.accent}}; color: {{c.onAccent}}; font-size: 13px; font-weight: 700">Verify now</button>
+        <button type="button" onClick="{{phoneBanner.skip}}" style="height: 34px; padding: 0 8px; border: none; background: none; color: {{c.warn}}; font-size: 12px; font-weight: 600; text-decoration: underline">Prototype: skip ahead 24 hours</button>
+      </div>
+    </div>
+    </sc-if>
     <span style="font-size: 14px; line-height: 1.5">{{me.bio}}</span>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: {{c.surface}}; border: 1px solid {{c.line}}; border-radius: 12px; padding: 8px 0">
       <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 16px; font-weight: 700">{{myPostCount}}</span><span style="font-size: 11px; color: {{c.muted}}">Posts</span></div>
@@ -674,7 +717,7 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;bac
         </sc-for>
       </div>
     </sc-for>
-    <button type="button" onClick="{{logout}}" style="height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid {{c.line}}; background: {{c.surface}}; color: #DC2626; font-size: 14px; font-weight: 700">Log out</button>
+    <sc-if value="{{signedIn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{logout}}" style="height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid {{c.line}}; background: {{c.surface}}; color: #DC2626; font-size: 14px; font-weight: 700">Log out</button></sc-if>
   </div>
 </sc-if>
 
@@ -1120,6 +1163,278 @@ body{display:flex;justify-content:center;align-items:center;min-height:100vh;bac
   </div>
 </sc-if>
 
+
+<!-- ===== Auth screens (full screen, no bottom tabs) ===== -->
+<sc-if value="{{au.register}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-r" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-r)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column; padding-bottom: 40px">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Create your account</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">One minute. We will pick your username for you once your email is verified.</p>
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 22px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-email" style="font-size: 13px; font-weight: 600; color: #0F2A33">Email</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6"></path></svg></span>
+          <input id="au-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="{{au.email}}" onChange="{{au.onEmail}}" placeholder="you@example.com" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 14px 0 44px">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-phone" style="font-size: 13px; font-weight: 600; color: #0F2A33">Phone number</label>
+        <div style="display: flex; gap: 8px">
+          <span aria-label="Country code, plus 255 Tanzania" style="flex-shrink: 0; width: 84px; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; color: #0F2A33; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">+255</span>
+          <input id="au-phone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{au.phone}}" onChange="{{au.onPhone}}" placeholder="7XX XXX XXX" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; flex: 1; min-width: 0; padding: 0 14px">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-pw" style="font-size: 13px; font-weight: 600; color: #0F2A33">Password</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span>
+          <input id="au-pw" type="{{au.pwType}}" value="{{au.pw}}" onChange="{{au.onPw}}" autocomplete="new-password" placeholder="At least 8 characters" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 52px 0 44px">
+          <button type="button" onClick="{{au.togglePw}}" aria-label="{{au.pwLabel}}" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: none; background: none; color: #4E6369; display: flex; align-items: center; justify-content: center; padding: 0">
+            <sc-if value="{{au.pwHidden}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path></svg></sc-if>
+            <sc-if value="{{au.pwShown}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.1 3.9M6.4 6.5C3.9 8.2 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.2-1"></path></svg></sc-if>
+          </button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span id="au-dob-label" style="font-size: 13px; font-weight: 600; color: #0F2A33">Date of birth</span>
+        <div role="group" aria-labelledby="au-dob-label" style="display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px">
+          <input id="au-dd" type="text" inputmode="numeric" maxlength="2" autocomplete="bday-day" aria-label="Day" value="{{au.dd}}" onChange="{{au.onDd}}" placeholder="DD" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 8px; text-align: center">
+          <input id="au-mm" type="text" inputmode="numeric" maxlength="2" autocomplete="bday-month" aria-label="Month" value="{{au.mm}}" onChange="{{au.onMm}}" placeholder="MM" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 8px; text-align: center">
+          <input id="au-yy" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year" aria-label="Year" value="{{au.yy}}" onChange="{{au.onYy}}" placeholder="YYYY" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 8px; text-align: center">
+        </div>
+        <span style="font-size: 12.5px; line-height: 1.4; color: #4E6369">We use this to know your age. Other people never see it.</span>
+      </div>
+    </div>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitRegister}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 20px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Create account</button>
+    <p style="margin: 12px 0 0; font-size: 12.5px; line-height: 1.45; color: #4E6369; text-align: center">By continuing you agree to the <a href="#" onClick="{{au.terms}}" style="font-weight: 600; color: #0B5A70">Terms</a> and <a href="#" onClick="{{au.privacy}}" style="font-weight: 600; color: #0B5A70">Privacy Policy</a>.</p>
+    <p style="margin: 4px 0 0; font-size: 14px; text-align: center; color: #3F565D">Already have an account? <button type="button" onClick="{{au.goSignin}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Sign in</button></p>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.verifyEmail}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-v" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-v)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Check your email</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">We sent a 6-digit code to <strong style="color: #0F2A33">{{au.maskedEmail}}</strong>. It works for 10 minutes.</p>
+    <div style="position: relative; margin-top: 32px">
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{au.boxes}}" as="bx" hint-placeholder-count="6"><span style="height: 58px; box-sizing: border-box; border: {{bx.border}}; box-shadow: {{bx.shadow}}; border-radius: 14px; background: #FFFFFF; font-size: 24px; font-weight: 700; color: #0F2A33; display: flex; align-items: center; justify-content: center">{{bx.d}}</span></sc-for>
+      </div>
+      <input id="au-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="{{au.code}}" onChange="{{au.onCode}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; font-size: 16px; caret-color: transparent">
+    </div>
+    <span style="margin-top: 8px; font-size: 12px; color: #4E6369; text-align: center">Prototype: any 6 digits work.</span>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitVerifyEmail}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 24px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Verify email</button>
+    <sc-if value="{{au.resendWait}}" hint-placeholder-val="{{ true }}"><p style="margin: 18px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? Resend in <strong style="color: #0F2A33">{{au.resendText}}</strong></p></sc-if>
+    <sc-if value="{{au.resendReady}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? <button type="button" onClick="{{au.resend}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Resend code</button></p></sc-if>
+    <p style="margin: 2px 0 0; font-size: 14px; text-align: center; color: #3F565D">Wrong email? <button type="button" onClick="{{au.back}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Change it</button></p>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.welcome}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="190" viewBox="0 0 390 190" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V140C340 166 296 116 236 130C176 144 140 180 84 168C48 160 22 140 0 148Z" fill="#DCF0F4"></path><path d="M0 0H390V98C346 120 304 82 250 94C190 107 158 134 98 122C58 114 28 98 0 106Z" fill="#CBE9F0"></path><path d="M0 0H390V56C350 76 310 46 255 56C200 66 165 86 110 78C70 72 35 58 0 64Z" fill="#B4E1EB"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 70px; display: flex; flex-direction: column; align-items: center; padding-bottom: 40px">
+    <span style="width: 84px; height: 84px; border-radius: 42px; background: #0E7490; color: #FFFFFF; display: flex; align-items: center; justify-content: center; border: 5px solid #F5FAFB; box-sizing: border-box; box-shadow: 0 10px 24px rgba(14, 116, 144, 0.25)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33; margin-top: 18px; text-align: center">Karibu, you are in</h1>
+    <p style="margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D; text-align: center">Your email is verified.</p>
+    <div style="width: 100%; box-sizing: border-box; margin-top: 24px; background: #FFFFFF; border: 1px solid #D5E4E8; border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #4E6369">Your username</span>
+      <span style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: #0B5A70">@{{au.username}}</span>
+      <span style="font-size: 13px; line-height: 1.45; color: #4E6369">We made it from your email. You can change it any time in Edit profile.</span>
+    </div>
+    <sc-if value="{{au.isTeen}}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; box-sizing: border-box; margin-top: 14px; background: #E6F4F7; border-radius: 18px; padding: 14px 16px; font-size: 13px; line-height: 1.45; color: #0B5A70"><strong>You are under 18.</strong> A parent or guardian must approve your account. We will ask for their phone number next.</div>
+    </sc-if>
+    <div style="width: 100%; box-sizing: border-box; margin-top: 14px; background: #FCEFDD; border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <span style="width: 34px; height: 34px; border-radius: 17px; background: #FFFFFF; color: #8A4300; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 15px; font-weight: 700; color: #6B3500">Verify your phone within 24 hours</span>
+        <span style="font-size: 13px; line-height: 1.45; color: #6B3500">We will text you a code. After a day, Fukweni asks for it before you can continue.</span>
+      </div>
+    </div>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 24px">
+      <button type="button" onClick="{{au.verifyPhoneNow}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 0; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Verify phone now</button>
+      <button type="button" onClick="{{au.later}}" style="height: 48px; border: none; background: none; color: #0B5A70; font-size: 15px; font-weight: 700">Maybe later</button>
+    </div>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.phoneScr}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <sc-if value="{{au.forced}}" hint-placeholder-val="{{ false }}">
+    <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; left: 24px; top: 55px"><defs><linearGradient id="fkb-p1" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-p1)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+    <span style="position: absolute; right: 24px; top: 58px; height: 32px; padding: 0 12px; border-radius: 16px; background: #FCEFDD; color: #6B3500; font-size: 12.5px; font-weight: 700; display: flex; align-items: center">Needed to continue</span>
+  </sc-if>
+  <sc-if value="{{au.notForced}}" hint-placeholder-val="{{ true }}">
+    <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+    <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-p2" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-p2)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  </sc-if>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Verify your phone</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">{{au.phoneIntro}} <strong style="color: #0F2A33">{{au.maskedPhone}}</strong>{{au.phoneOutro}}</p>
+    <div style="position: relative; margin-top: 32px">
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{au.boxes}}" as="bx" hint-placeholder-count="6"><span style="height: 58px; box-sizing: border-box; border: {{bx.border}}; box-shadow: {{bx.shadow}}; border-radius: 14px; background: #FFFFFF; font-size: 24px; font-weight: 700; color: #0F2A33; display: flex; align-items: center; justify-content: center">{{bx.d}}</span></sc-for>
+      </div>
+      <input id="au-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="{{au.code}}" onChange="{{au.onCode}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; font-size: 16px; caret-color: transparent">
+    </div>
+    <span style="margin-top: 8px; font-size: 12px; color: #4E6369; text-align: center">Prototype: any 6 digits work.</span>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitPhone}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 24px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">{{au.phoneBtn}}</button>
+    <sc-if value="{{au.resendWait}}" hint-placeholder-val="{{ true }}"><p style="margin: 18px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? Resend in <strong style="color: #0F2A33">{{au.resendText}}</strong></p></sc-if>
+    <sc-if value="{{au.resendReady}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? <button type="button" onClick="{{au.resend}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Resend code</button></p></sc-if>
+    <p style="margin: 2px 0 0; font-size: 14px; text-align: center; color: #3F565D">Wrong number? <button type="button" onClick="{{au.changePhone}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Change it</button></p>
+  </div>
+  <sc-if value="{{au.forced}}" hint-placeholder-val="{{ false }}">
+    <button type="button" onClick="{{au.signOut}}" style="position: absolute; left: 24px; right: 24px; bottom: 36px; height: 48px; border: none; background: none; font-size: 14px; font-weight: 600; color: #4E6369">Sign out</button>
+  </sc-if>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.changePhoneScr}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-cp" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-cp)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Change your number</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">We will text a new code to this number.</p>
+    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 28px">
+      <label for="au-phone2" style="font-size: 13px; font-weight: 600; color: #0F2A33">Phone number</label>
+      <div style="display: flex; gap: 8px">
+        <span style="flex-shrink: 0; width: 84px; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; color: #0F2A33; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">+255</span>
+        <input id="au-phone2" type="tel" inputmode="tel" autocomplete="tel-national" value="{{au.phone}}" onChange="{{au.onPhone}}" placeholder="7XX XXX XXX" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; flex: 1; min-width: 0; padding: 0 14px">
+      </div>
+    </div>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitChangePhone}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 22px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Send code</button>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.signin}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back to profile" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-s" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-s)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Welcome back</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">Sign in with your email or username.</p>
+    <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 28px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-who" style="font-size: 13px; font-weight: 600; color: #0F2A33">Email or username</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"></path></svg></span>
+          <input id="au-who" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" value="{{au.who}}" onChange="{{au.onWho}}" placeholder="you@example.com or @username" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 14px 0 44px">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-pw" style="font-size: 13px; font-weight: 600; color: #0F2A33">Password</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span>
+          <input id="au-pw" type="{{au.pwType}}" value="{{au.pw}}" onChange="{{au.onPw}}" autocomplete="current-password" placeholder="Your password" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 52px 0 44px">
+          <button type="button" onClick="{{au.togglePw}}" aria-label="{{au.pwLabel}}" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: none; background: none; color: #4E6369; display: flex; align-items: center; justify-content: center; padding: 0">
+            <sc-if value="{{au.pwHidden}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path></svg></sc-if>
+            <sc-if value="{{au.pwShown}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.1 3.9M6.4 6.5C3.9 8.2 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.2-1"></path></svg></sc-if>
+          </button>
+        </div>
+        <button type="button" onClick="{{au.goReset}}" style="align-self: flex-end; border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 10px 2px 4px">Forgot password?</button>
+      </div>
+    </div>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitSignin}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 12px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Sign in</button>
+    <p style="margin: 18px 0 0; font-size: 14px; text-align: center; color: #3F565D">New to Fukweni? <button type="button" onClick="{{au.goRegister}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Create an account</button></p>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.reset}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back to sign in" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-re" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-re)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Forgot your password?</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">Enter your email. We will send a 6-digit code so you can choose a new one.</p>
+    <div style="margin-top: 28px"><div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-remail" style="font-size: 13px; font-weight: 600; color: #0F2A33">Email</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6"></path></svg></span>
+          <input id="au-remail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" value="{{au.email}}" onChange="{{au.onEmail}}" placeholder="you@example.com" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 14px 0 44px">
+        </div>
+      </div></div>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitReset}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 22px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Send code</button>
+    <p style="margin: 18px 0 0; font-size: 14px; text-align: center; color: #3F565D">Remembered it? <button type="button" onClick="{{au.goSignin}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Back to sign in</button></p>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.resetCode}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-rc" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-rc)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Enter the code</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">We sent a 6-digit code to <strong style="color: #0F2A33">{{au.maskedEmail}}</strong>. It works for 10 minutes.</p>
+    <div style="position: relative; margin-top: 32px">
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{au.boxes}}" as="bx" hint-placeholder-count="6"><span style="height: 58px; box-sizing: border-box; border: {{bx.border}}; box-shadow: {{bx.shadow}}; border-radius: 14px; background: #FFFFFF; font-size: 24px; font-weight: 700; color: #0F2A33; display: flex; align-items: center; justify-content: center">{{bx.d}}</span></sc-for>
+      </div>
+      <input id="au-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" value="{{au.code}}" onChange="{{au.onCode}}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: none; font-size: 16px; caret-color: transparent">
+    </div>
+    <span style="margin-top: 8px; font-size: 12px; color: #4E6369; text-align: center">Prototype: any 6 digits work.</span>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitResetCode}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 24px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Continue</button>
+    <sc-if value="{{au.resendWait}}" hint-placeholder-val="{{ true }}"><p style="margin: 18px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? Resend in <strong style="color: #0F2A33">{{au.resendText}}</strong></p></sc-if>
+    <sc-if value="{{au.resendReady}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 14px; text-align: center; color: #3F565D">Did not get it? <button type="button" onClick="{{au.resend}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Resend code</button></p></sc-if>
+    <p style="margin: 2px 0 0; font-size: 14px; text-align: center; color: #3F565D">Wrong email? <button type="button" onClick="{{au.back}}" style="border: none; background: none; color: #0B5A70; font-size: 14px; font-weight: 700; padding: 8px 2px; ">Change it</button></p>
+  </div>
+</div></div>
+</sc-if>
+
+<sc-if value="{{au.resetNew}}" hint-placeholder-val="{{ false }}">
+<div class="fk-scroll" style="position: absolute; inset: 0; z-index: 25; overflow-y: auto; background: #F5FAFB; font-family: Inter, system-ui, sans-serif; color: #0F2A33"><div style="position: relative; min-height: 844px">
+  <svg aria-hidden="true" width="390" height="200" viewBox="0 0 390 200" fill="none" style="position: absolute; left: 0; top: 0"><path d="M0 0H390V150C340 176 296 126 236 140C176 154 140 190 84 178C48 170 22 150 0 158Z" fill="#DCF0F4"></path><path d="M0 0H390V108C346 130 304 92 250 104C190 117 158 144 98 132C58 124 28 108 0 116Z" fill="#CBE9F0"></path><path d="M0 0H390V62C350 82 310 52 255 62C200 72 165 92 110 84C70 78 35 64 0 70Z" fill="#B4E1EB"></path></svg>
+  <button type="button" onClick="{{au.back}}" aria-label="Back" style="position: absolute; left: 16px; top: 52px; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #0F2A33; padding: 0; box-shadow: 0 2px 8px rgba(15, 42, 51, 0.10)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+  <svg role="img" aria-label="Fukweni" viewBox="0 0 441 423" width="38" height="36" style="position: absolute; right: 22px; top: 55px"><defs><linearGradient id="fkb-rn" x2="0" y2="1"><stop stop-color="#6CCFDC" offset="0"></stop><stop stop-color="#42AFC2" offset=".5"></stop><stop stop-color="#2394AA" offset="1"></stop></linearGradient></defs><path d="M112 0H329C398.44 0 441 42.56 441 112V311C441 380.44 398.44 423 329 423H112C42.56 423 0 380.44 0 311V112C0 42.56 42.56 0 112 0Z" fill="url(#fkb-rn)"></path><path d="m365.2 91.2c-1.5 0.5-2.6 1.4-6.9 5.8-3.7 3.7-4.4 4.4-6.2 6-0.5 0.5-1.2 1.1-1.5 1.4-10.4 9.7-26.2 17.7-46.1 23.4-5.9 1.7-7.1 2-19.2 4.5-6.4 1.3-15.5 2-26.9 2-9.6 0-12.1 0.3-13.8 1.5-4.3 3 3 9.1 17.8 15 9.1 3.6 17 5.2 28.8 5.5 22.2 0.8 44.3-10.7 59.5-31.1 6.5-8.7 15.6-25.1 16.6-30 0.6-3-0.3-4.7-2-4zm-18.6 62.4c-1.3 0.3-2.1 0.7-6.8 3-12.2 6.2-18.7 8.2-29.9 9.2-0.8 0.1-6.4 0.2-12.4 0.2-18 0.2-19.8 0.4-20.8 2.3-0.7 1.5 0.4 3.1 3.8 5.7 15.3 11.7 31.7 14.6 45.1 8.1 14-6.8 31.7-31 20.9-28.5zm-140.7 14.4c-5.6 0.3-12.1 1.5-17.4 3.1-22.2 6.8-36.4 13.4-57.5 26.5-14.4 9-20.3 13.2-29.3 21-1.6 1.4-4.4 3.8-6.2 5.3-8.6 7.4-15.2 14.1-20.9 20.9-5.8 7-7.5 9.4-8.8 11.7-2.6 4.9 0 7.4 6.4 6 7.2-1.6 18.8-5.3 27.6-8.9 5.7-2.3 6.3-2.6 15.5-7.1 4.5-2.2 9.7-4.7 11.4-5.5 3.4-1.6 7-3.3 9.7-4.8 0.9-0.5 4.9-2.6 8.7-4.6 8.2-4.3 8.8-4.6 13.8-7.4 4.1-2.3 6.5-3.5 10.1-5.2 3.5-1.6 7.7-3.8 12.5-6.4 15-8.2 23.1-10.5 25.4-7.2 1.2 1.6 0.6 3.6-2.5 8.9-5.8 10-7.5 16.7-6.4 25.2 2.3 17.8 16.7 34 35.8 40.4 5.7 1.9 14.9 4 20.1 4.5 4.7 0.5 21.2 0.7 26.1 0.3 7.1-0.5 15.2-1.6 20.3-2.7 11-2.4 18-4.4 23.5-6.7 8.8-3.7 15.9-7.4 25.3-13.1 2.1-1.3 5.9-3.6 8.4-5.1 11.4-6.9 15.4-10.2 15.4-12.5 0-2.4-4.2-2-15.9 1.4-5.7 1.7-7.3 2-14.9 3.6-8.6 1.8-11.1 2.1-18.1 2.7-2.2 0.2-5.5 0.5-7.4 0.6-26.9 2.5-48.6 0.1-63.5-6.8-7.3-3.4-10.6-8.5-9.5-14.9 0.4-2.3 0.9-3.8 3.3-9.4 3-7 4.1-10.6 4.7-15.3 2.9-23.2-17.3-40.3-45.9-38.7z" fill="#F7F5EE"></path></svg>
+  <div style="position: absolute; left: 24px; right: 24px; top: 112px; display: flex; flex-direction: column">
+    <h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: #0F2A33">Choose a new password</h1>
+    <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #3F565D">Code accepted. Pick a password you do not use anywhere else.</p>
+    <div style="margin-top: 26px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="au-pw" style="font-size: 13px; font-weight: 600; color: #0F2A33">New password</label>
+        <div style="position: relative">
+          <span style="position: absolute; left: 14px; top: 16px; color: #4E6369; display: flex; pointer-events: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"></path></svg></span>
+          <input id="au-pw" type="{{au.pwType}}" value="{{au.pw}}" onChange="{{au.onPw}}" autocomplete="new-password" placeholder="At least 8 characters" style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid #7FA3AE; border-radius: 14px; background: #FFFFFF; font-size: 16px; color: #0F2A33; outline-color: #0E7490; padding: 0 52px 0 44px">
+          <button type="button" onClick="{{au.togglePw}}" aria-label="{{au.pwLabel}}" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: none; background: none; color: #4E6369; display: flex; align-items: center; justify-content: center; padding: 0">
+            <sc-if value="{{au.pwHidden}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path></svg></sc-if>
+            <sc-if value="{{au.pwShown}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.1 3.9M6.4 6.5C3.9 8.2 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.2-1"></path></svg></sc-if>
+          </button>
+        </div>
+        <span style="font-size: 12.5px; line-height: 1.4; color: #4E6369">You will be signed out on your other phones and computers.</span>
+      </div>
+    </div>
+    <sc-if value="{{au.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #FDECEC; color: #B42318; font-size: 13.5px; font-weight: 600; line-height: 1.4">{{au.err}}</p></sc-if>
+    <button type="button" onClick="{{au.submitResetNew}}" style="display: flex; align-items: center; justify-content: center; height: 54px; border: none; border-radius: 27px; background: #0E7490; color: #FFFFFF; font-size: 16px; font-weight: 700; margin-top: 22px; box-shadow: 0 8px 20px rgba(14, 116, 144, 0.22)">Save password</button>
+  </div>
+</div></div>
+</sc-if>
+
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
   <div style="position: absolute; left: 20px; right: 20px; bottom: 100px; z-index: 30; display: flex; justify-content: center"><span role="status" style="background: rgba(11, 52, 64, 0.95); color: #FFFFFF; font-size: 13px; font-weight: 500; padding: 10px 16px; border-radius: 20px; text-align: center; line-height: 1.4">{{toast}}</span></div>
 </sc-if>
@@ -1173,8 +1488,12 @@ class Component extends DCLogic {
       askQText: '', askQTopic: 'Prayer', askQMode: 'public', askQAnon: false, askQVerse: null,
       prof: { name: 'Amani M.', user: 'amani', bio: 'Saved by grace. Media team at AGAPE Kunduchi. I love the Psalms and good worship music.' },
       draft: null,
+      signedIn: false, auth: null, auErr: '', auEmail: '', auPhone: '', auPw: '', auPwShow: false, auDd: '', auMm: '', auYy: '', auWho: '', auCode: '',
+      auSentAt: 0, auUser: '', auTeen: false, auFrom: null, phoneVerified: false, phoneOverdue: false, joinedAt: 0,
       settings: { churchNotifs: true, sermonNotifs: true, prayerNotifs: true, showAttendance: true, locationService: true }
     };
+    // re-draw once a second while a code screen shows its resend countdown
+    this._au = setInterval(() => { const st = this.state; if (!st.auSentAt || Date.now() - st.auSentAt > 62000) return; const onCode = ['verifyEmail', 'phone', 'resetCode'].indexOf(st.auth) >= 0 || (st.signedIn && !st.phoneVerified && st.phoneOverdue); if (onCode && window.scheduleRender) window.scheduleRender(); }, 1000);
   }
 
   data() {
@@ -1373,7 +1692,115 @@ class Component extends DCLogic {
     };
   }
 
-  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._s); clearInterval(this._a); }
+
+  // ---- auth (prototype only: no real accounts, any 6-digit code works) ----
+  authVals(c, toast) {
+    const s = this.state;
+    const set = (o) => this.setState(o);
+    const forced = s.signedIn && !s.phoneVerified && s.phoneOverdue;
+    const scr = forced ? 'phone' : s.auth;
+    const err = (m) => set({ auErr: m });
+    const go = (name, extra) => set(Object.assign({ auth: name, auErr: '', auCode: '' }, extra || {}));
+    const digits = (v, n) => String(v || '').replace(/\D/g, '').slice(0, n);
+    const focusSoon = (id) => requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById(id); if (el) el.focus(); }));
+    const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((e || '').trim());
+    const phoneDigits = () => { let p = digits(s.auPhone, 12); if (p.length === 10 && p[0] === '0') p = p.slice(1); if (p.length === 12 && p.slice(0, 3) === '255') p = p.slice(3); return p; };
+    const phoneOk = () => /^[67]\d{8}$/.test(phoneDigits());
+    const maskEmail = (e) => { const m = String(e || 'amani@gmail.com').trim(); const at = m.indexOf('@'); return at > 0 ? m.slice(0, Math.min(2, at)) + '•••' + m.slice(at) : m; };
+    const p = phoneDigits() || '712345482';
+    const maskPhone = '+255 ' + p[0] + '•• ••• ' + p.slice(-3);
+    const age = () => {
+      const d = Number(s.auDd), m = Number(s.auMm), y = Number(s.auYy);
+      if (!d || !m || String(s.auYy).length !== 4) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      const now = new Date(); let a = now.getFullYear() - y;
+      if (now.getMonth() < m - 1 || (now.getMonth() === m - 1 && now.getDate() < d)) a--;
+      return a;
+    };
+    const makeUser = () => { const base = String(s.auEmail || '').split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'rafiki'; return base + '_' + (1000 + Math.floor(Math.random() * 9000)); };
+    const codeOk = () => digits(s.auCode, 6).length === 6;
+    const left = s.auSentAt ? Math.max(0, 59 - Math.floor((Date.now() - s.auSentAt) / 1000)) : 0;
+    const code = digits(s.auCode, 6);
+    const boxes = [0, 1, 2, 3, 4, 5].map((i) => { const on = i === Math.min(code.length, 5); return { d: code[i] || '', border: on ? '2px solid #0E7490' : '1.5px solid #7FA3AE', shadow: on ? '0 0 0 4px rgba(14, 116, 144, 0.18)' : 'none' }; });
+    const backMap = { register: null, signin: null, verifyEmail: 'register', reset: 'signin', resetCode: 'reset', resetNew: 'resetCode', phone: null, changePhone: 'phone' };
+    const finishSignIn = (extra, msg) => { this.setState(Object.assign({ auth: null, auErr: '', auPw: '', auCode: '', signedIn: true, stack: ['me'], sheet: null }, extra)); if (msg) toast(msg); };
+    return {
+      register: scr === 'register', verifyEmail: scr === 'verifyEmail', welcome: scr === 'welcome', phoneScr: scr === 'phone', changePhoneScr: scr === 'changePhone',
+      signin: scr === 'signin', reset: scr === 'reset', resetCode: scr === 'resetCode', resetNew: scr === 'resetNew',
+      forced: forced, notForced: !forced,
+      hasErr: !!s.auErr, err: s.auErr,
+      back: () => { const b = backMap[scr]; if (b) go(b); else set({ auth: null, auErr: '' }); },
+      email: s.auEmail, onEmail: (e) => set({ auEmail: e.target.value, auErr: '' }),
+      phone: s.auPhone, onPhone: (e) => set({ auPhone: e.target.value, auErr: '' }),
+      pw: s.auPw, onPw: (e) => set({ auPw: e.target.value, auErr: '' }),
+      pwType: s.auPwShow ? 'text' : 'password', pwLabel: s.auPwShow ? 'Hide password' : 'Show password', pwHidden: !s.auPwShow, pwShown: s.auPwShow,
+      togglePw: () => set({ auPwShow: !this.state.auPwShow }),
+      dd: s.auDd, mm: s.auMm, yy: s.auYy,
+      onDd: (e) => { const v = digits(e.target.value, 2); set({ auDd: v, auErr: '' }); if (v.length === 2) focusSoon('au-mm'); },
+      onMm: (e) => { const v = digits(e.target.value, 2); set({ auMm: v, auErr: '' }); if (v.length === 2) focusSoon('au-yy'); },
+      onYy: (e) => set({ auYy: digits(e.target.value, 4), auErr: '' }),
+      who: s.auWho, onWho: (e) => set({ auWho: e.target.value, auErr: '' }),
+      code: code, onCode: (e) => set({ auCode: digits(e.target.value, 6), auErr: '' }), boxes: boxes,
+      resendWait: left > 0, resendReady: left === 0, resendText: '0:' + String(left).padStart(2, '0'),
+      resend: () => { set({ auSentAt: Date.now(), auCode: '' }); toast('New code sent'); },
+      maskedEmail: maskEmail(s.auEmail), maskedPhone: maskPhone, username: s.auUser, isTeen: s.auTeen,
+      phoneIntro: forced ? 'It has been a day since you joined. Enter the code we texted to' : 'Enter the code we texted to',
+      phoneOutro: forced ? ' to keep going.' : '.',
+      phoneBtn: forced ? 'Verify and continue' : 'Verify phone',
+      terms: (e) => { e.preventDefault(); toast('Opens the Terms and Conditions'); },
+      privacy: (e) => { e.preventDefault(); toast('Opens the Privacy Policy'); },
+      goSignin: () => go('signin', { auPw: '', auPwShow: false }),
+      goRegister: () => go('register', { auPw: '', auPwShow: false }),
+      goReset: () => go('reset', { auEmail: s.auWho.indexOf('@') > 0 ? s.auWho.trim() : s.auEmail }),
+      submitRegister: () => {
+        if (!emailOk(s.auEmail)) return err('Enter a valid email address.');
+        if (!phoneOk()) return err('Enter your phone number, for example 712 345 678.');
+        if ((s.auPw || '').length < 8) return err('Your password needs at least 8 characters.');
+        const a = age();
+        if (a === null) return err('Enter a real date of birth (day, month, year).');
+        if (a < 13) return err('You must be 13 or older to create an account.');
+        if (a > 120) return err('Check the year of your date of birth.');
+        go('verifyEmail', { auTeen: a < 18, auSentAt: Date.now() });
+        focusSoon('au-code');
+      },
+      submitVerifyEmail: () => {
+        if (!codeOk()) return err('Enter all 6 digits from the email.');
+        const u = makeUser();
+        const prof = Object.assign({}, this.state.prof, { user: u });
+        go('welcome', { auUser: u, prof: prof, signedIn: true, phoneVerified: false, phoneOverdue: false, joinedAt: Date.now(), auPw: '' });
+      },
+      verifyPhoneNow: () => { go('phone', { auSentAt: Date.now() }); focusSoon('au-code'); },
+      later: () => finishSignIn({}, 'Karibu! Verify your phone within 24 hours'),
+      submitPhone: () => {
+        if (!codeOk()) return err('Enter all 6 digits from the text message.');
+        finishSignIn({ phoneVerified: true, phoneOverdue: false }, 'Phone verified. Asante!');
+      },
+      changePhone: () => go('changePhone'),
+      submitChangePhone: () => { if (!phoneOk()) return err('Enter your phone number, for example 712 345 678.'); go('phone', { auSentAt: Date.now() }); toast('Code sent to your new number'); },
+      signOut: () => { this.setState({ signedIn: false, phoneVerified: false, phoneOverdue: false, auth: null, auErr: '', stack: ['me'] }); toast('Signed out'); },
+      submitSignin: () => {
+        const w = (s.auWho || '').trim();
+        if (!w) return err('Enter your email or username.');
+        if (w.indexOf('@') > 0 && !emailOk(w)) return err('Check your email address.');
+        if (!s.auPw) return err('Enter your password.');
+        finishSignIn({ phoneVerified: true, phoneOverdue: false }, 'Welcome back');
+      },
+      submitReset: () => {
+        if (!emailOk(s.auEmail)) return err('Enter the email you signed up with.');
+        go('resetCode', { auSentAt: Date.now() });
+        focusSoon('au-code');
+      },
+      submitResetCode: () => { if (!codeOk()) return err('Enter all 6 digits from the email.'); go('resetNew', { auPw: '', auPwShow: false }); },
+      submitResetNew: () => {
+        if ((s.auPw || '').length < 8) return err('Your new password needs at least 8 characters.');
+        go('signin', { auWho: s.auEmail, auPw: '', auPwShow: false });
+        toast('Password changed. Sign in with your new password');
+      }
+    };
+  }
+
+  componentWillUnmount() { clearInterval(this._au); clearTimeout(this._t); clearTimeout(this._s); clearInterval(this._a); }
 
   showToast(msg) {
     clearTimeout(this._t);
@@ -1674,7 +2101,7 @@ class Component extends DCLogic {
       { title: 'Appearance', rows: [darkRow, val('Language', 'Lugha ya programu', 'English', () => toast('Kiswahili and English')), val('Bible version', 'Default for reading', 'KJV', () => toast('Choose your default version'))] },
       { title: 'Notifications', rows: [tog('churchNotifs', 'From my church', 'Announcements, events, plans'), tog('sermonNotifs', 'New sermons and series', 'When a series you follow gets a new part'), tog('prayerNotifs', 'Prayer and answers', 'When someone prays or answers')] },
       { title: 'Privacy & attendance', rows: [tog('locationService', 'Automatic attendance', 'Uses GPS only during service times'), tog('showAttendance', 'Show my attendance to leaders', 'Pastors and ushers of my church')] },
-      { title: 'Accounts', rows: [val('Manage AGAPE Kunduchi', 'Media team', 'Open', () => this.setState({ stack: ['me', 'admin'] })), val('Help and feedback', '', '', () => toast('Opens help'))] }
+      { title: 'Accounts', rows: [val('Manage AGAPE Kunduchi', 'Media team', 'Open', () => this.setState({ stack: ['me', 'admin'] })), val('Help and feedback', '', '', () => toast('Opens help'))].concat(s.signedIn ? [] : [val('Sign in', 'Or create an account', '', () => this.setState({ auth: 'signin', auErr: '' }))]) }
     ];
 
     // ---- admin ----
@@ -1845,7 +2272,7 @@ class Component extends DCLogic {
         this.setState({ newQs: [nq].concat(this.state.newQs), sheet: null, stack: ['qa', 'question'], qaId: nq.id, askQText: '', askQVerse: null, qaFilter: this.state.askQMode === 'pastor' ? 'mine' : 'all' });
         toast(nq.mode === 'pastor' ? 'Sent privately to Pastor Kiyeji' : 'Question posted');
       },
-      is: { qa: screen === 'qa', question: screen === 'question', churches: screen === 'churches', feed: screen === 'feed', series: screen === 'series', sermon: screen === 'sermon', profile: screen === 'profile', me: screen === 'me', edit: screen === 'edit', settings: screen === 'settings', notifs: screen === 'notifs', admin: screen === 'admin', feel: screen === 'feel',
+      is: { qa: screen === 'qa', question: screen === 'question', churches: screen === 'churches', feed: screen === 'feed', series: screen === 'series', sermon: screen === 'sermon', profile: screen === 'profile', me: screen === 'me' && s.signedIn, guest: screen === 'me' && !s.signedIn, edit: screen === 'edit', settings: screen === 'settings', notifs: screen === 'notifs', admin: screen === 'admin', feel: screen === 'feel',
         home: screen === 'home', reader: screen === 'reader', books: screen === 'books', search: screen === 'search', mine: screen === 'mine', plans: screen === 'plans', plan: screen === 'plan', quiz: screen === 'quiz', share: screen === 'share' },
       sheet: { askq: s.sheet === 'askq', verse: s.sheet === 'verse', note: s.sheet === 'note', version: s.sheet === 'version', comments: s.sheet === 'comments', ask: s.sheet === 'ask', compose: s.sheet === 'compose' },
       go: { search: () => push('search'), mine: () => push('mine'), plans: () => push('plans'), feel: () => push('feel', { feelSent: false }), series: () => push('series'),
@@ -1897,7 +2324,7 @@ class Component extends DCLogic {
       onDraftBio: (e) => set({ draft: Object.assign({}, this.state.draft || this.state.prof, { bio: e.target.value }) }),
       saveProfile: () => { const dr = this.state.draft || this.state.prof; this.setState({ prof: { name: (dr.name || '').trim() || this.state.prof.name, user: (dr.user || '').trim() || this.state.prof.user, bio: dr.bio }, draft: null, stack: this.state.stack.slice(0, -1) }); toast('Profile saved'); },
       changePhoto: () => toast('Choose from camera or gallery'),
-      settingsGroups: settingsGroups, logout: () => toast('Log out (prototype)'),
+      settingsGroups: settingsGroups, logout: () => { this.setState({ signedIn: false, phoneVerified: false, phoneOverdue: false, stack: ['me'], sheet: null }); toast('Signed out. You can keep reading.'); }, signedIn: s.signedIn,
 
       attBars: attBars, adminActions: adminActions, team: team,
 
@@ -1987,6 +2414,8 @@ class Component extends DCLogic {
       postFeed: () => this.setState({ stack: ['feed'], sheet: 'compose', composeAs: 'me', composeKind: 'devotion', composeText: '“' + share.text + '” ' + share.ref }),
       saveImage: () => toast('Image saved to your phone'),
       versions: versions,
+      au: this.authVals(c, toast), guest: { signin: () => set({ auth: 'signin', auErr: '', auPw: '', auPwShow: false }), register: () => set({ auth: 'register', auErr: '', auPw: '', auPwShow: false }), settings: () => push('settings') },
+      phoneBanner: { on: s.signedIn && !s.phoneVerified, left: Math.max(1, 24 - Math.floor((Date.now() - s.joinedAt) / 3600000)) + ' h', verify: () => set({ auth: 'phone', auErr: '', auCode: '', auSentAt: Date.now() }), skip: () => set({ phoneOverdue: true, auCode: '', auErr: '', auSentAt: Date.now() }) },
       hasToast: !!s.toast, toast: s.toast
     };
   }

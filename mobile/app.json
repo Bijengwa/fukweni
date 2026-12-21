@@ -26,6 +26,8 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-image-picker", { "photosPermission": "Fukweni uses your photos only for the pictures you choose to share. Nothing else is read.", "cameraPermission": false, "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "Fukweni uses your location only to show churches near you. It is not saved." }],
       [
         "expo-splash-screen",
         {
@@ -38,8 +40,7 @@
             "backgroundColor": "#07171D"
           }
         }
-      ],
-      "expo-secure-store"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -2,12 +2,15 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 
+import { AuthProvider } from '@/auth/context';
 import { VerseSplash } from '@/components/verse-splash';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { AuthProvider } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
+
+// The app always opens on Home (the tabs). Browsing needs no account; sign-in screens open on top from Profile.
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
 export default function RootLayout() {
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
@@ -27,15 +30,14 @@ export default function RootLayout() {
           border: c.line,
         },
       }}>
+      <StatusBar style="auto" />
       <AuthProvider>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          {/* Login opens over the app, so people can browse first and log in when needed. */}
-          <Stack.Screen name="login" options={{ presentation: 'modal' }} />
+        {/* Tabs first. Sign-in, sign-up and the other account screens open on top, full screen, without the tab bar. */}
+        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+          <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         </Stack>
-        <VerseSplash />
       </AuthProvider>
+      <VerseSplash />
     </ThemeProvider>
   );
 }
