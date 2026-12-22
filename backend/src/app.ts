@@ -19,6 +19,7 @@ import { socialRoutes } from './social/routes.js';
 import { qaRoutes } from './qa/routes.js';
 import { churchRoutes } from './churches/routes.js';
 import { churchToolsRoutes } from './churches/manage.js';
+import { attendanceRoutes } from './attendance/routes.js';
 import { guardianRoutes } from './me/guardian.js';
 import { adminRoutes } from './admin/routes.js';
 
@@ -86,6 +87,7 @@ export function createApp(deps: Deps) {
   app.use('/v1', qaRoutes(deps));
   app.use('/v1', churchRoutes(deps));
   app.use('/v1', churchToolsRoutes(deps));
+  app.use('/v1', attendanceRoutes(deps));
   app.use('/v1', notificationRoutes(deps));
   app.use('/v1', uploadRoutes(deps));
 

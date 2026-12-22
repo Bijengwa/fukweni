@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Linking, Pressable, useColorScheme as usePhoneScheme, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AttendanceSettings } from '@/attendance/settings-rows';
 import { useAuth } from '@/auth/context';
 import { LANGUAGES, setLangChoice, useLangChoice, useT, type LangChoice } from '@/auth/i18n';
 import { VERSION_NAME } from '@/bible/credit';
@@ -88,10 +89,7 @@ export function SettingsScreen() {
       </Group>
 
       <GroupTitle>{L('Privacy & attendance', 'Faragha na mahudhurio')}</GroupTitle>
-      <Group>
-        <Row icon={<PIcon d={ICON.pin2} />} title={L('Automatic attendance', 'Mahudhurio ya otomatiki')} sub={L('Uses GPS only during service times. Off until you turn it on.', 'Hutumia GPS wakati wa ibada tu. Imezimwa hadi uiwashe.')} right={<Toggle on={prefs.autoAttendance} onChange={(v) => void set({ autoAttendance: v })} label={L('Automatic attendance', 'Mahudhurio ya otomatiki')} />} />
-        <Row icon={<PIcon d={ICON.shield} />} title={L('Show my attendance to leaders', 'Onyesha mahudhurio yangu kwa viongozi')} sub={L('Pastors and ushers of my church', 'Wachungaji na wakaribishaji wa kanisa langu')} right={<Toggle on={prefs.showAttendance} onChange={(v) => void set({ showAttendance: v })} label={L('Show my attendance to leaders', 'Onyesha mahudhurio yangu kwa viongozi')} />} last />
-      </Group>
+      <AttendanceSettings />
 
       <ChoiceSheet
         visible={langSheet.open}

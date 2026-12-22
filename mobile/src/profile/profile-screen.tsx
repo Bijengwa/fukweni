@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { AttendanceCard } from '@/attendance/card';
 import { api } from '@/auth/api';
 import { useAuth } from '@/auth/context';
 import { useT } from '@/auth/i18n';
@@ -209,6 +210,8 @@ export function MyProfile() {
               ))
             )}
           </Group>
+
+          <AttendanceCard />
 
           <View style={{ flexDirection: 'row', gap: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
             {([['posts', L('Posts', 'Posti')], ['prayer', L('Prayer requests', 'Maombi')]] as const).map(([k, label]) => (

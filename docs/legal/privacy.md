@@ -1,7 +1,7 @@
 # Fukweni Privacy Policy: photos, videos, audio, hashtags and mentions
 
 The full Privacy Policy is published at https://fukweni.com/privacy. The app links there. This file is the source text
-for the sections below. Copy them into the live page when this feature ships. Version 1.1.0, effective 2026-12-21.
+for the sections below. Copy them into the live page when this feature ships. Version 1.2.0, effective 2026-12-22.
 
 ## Photos, videos and audio you post (English)
 
@@ -29,6 +29,26 @@ for the sections below. Copy them into the live page when this feature ships. Ve
   usernames stay plain text in the post.
 - Suggestions while you type only show active adult accounts. They show each person's username and name.
 
+## Church attendance (English)
+
+Going to church shows your faith. The law treats that as sensitive data, so we save nothing about it unless you say yes first.
+
+- **When we read your location:** only at the moment you tap "Check in", and only while the app is open. We never follow
+  you in the background. We ask you in the app before your phone asks for permission.
+- **What happens to your location:** our server compares it once with the place of your church and then forgets it. We do
+  not save it, share it or write it in our logs.
+- **What we keep:** your account, the church service, the time, and how you were checked in (by location or by an usher).
+- **If you do not want to use location:** tap "Check in without location". An usher then confirms you. You lose nothing.
+  While you wait, the ushers of your church can see your name so that they can confirm you.
+- **Who can see it:** you. Your church leaders see how many people came. They see your name only if you turn on "Show my
+  attendance to leaders". If you turn that off, your name is hidden again at once.
+- **Under 18:** only the parent or guardian who approved the account can say yes. The parent or the young person can turn it off.
+- **Changing your mind:** turn it off in Settings at any time. It is free and you need no reason. You can delete one record
+  or all of them in "My attendance".
+- **How long:** 24 months, or until you delete it or your account.
+- **What we never do:** use attendance for advertising, sell it, or give it to another company for its own use.
+
+
 ## Picha, video na sauti unazochapisha (Kiswahili)
 
 - **Tunachohifadhi:** faili lenyewe, aina na ukubwa wake, alama yake (SHA-256) ya kutambua faili hatari linalorudiwa, aliyelipakia,
@@ -53,3 +73,22 @@ for the sections below. Copy them into the live page when this feature ships. Ve
 - Hatumuunganishi, hatumpendekezi wala hatumjulishi mtu aliye chini ya miaka 18, wala mtu aliyekuzuia au uliyemzuia. Majina
   yao hubaki maandishi ya kawaida kwenye chapisho.
 - Mapendekezo unapoandika huonyesha akaunti za watu wazima zilizo hai tu. Yanaonyesha jina la mtumiaji na jina la kila mtu.
+
+## Mahudhurio ya kanisani (Kiswahili)
+
+Kwenda kanisani huonyesha imani yako. Sheria huona hizi kuwa taarifa nyeti, kwa hiyo hatuhifadhi chochote bila wewe kukubali kwanza.
+
+- **Tunaposoma mahali ulipo:** wakati tu unapogusa "Jiandikishe", na programu ikiwa wazi. Hatukufuatilii kamwe programu ikiwa
+  imefungwa. Tunakueleza ndani ya programu kabla simu yako haijaomba ruhusa.
+- **Kinachotokea kwa mahali ulipo:** seva yetu hulinganisha mara moja na mahali pa kanisa lako, kisha husahau. Hatuhifadhi,
+  hatushiriki, wala hatuandiki kwenye kumbukumbu zetu.
+- **Tunachohifadhi:** akaunti yako, ibada, muda, na jinsi ulivyoandikishwa (kwa mahali ulipo au na mhudumu).
+- **Kama hutaki kutumia mahali ulipo:** gusa "Jiandikishe bila mahali". Mhudumu atakuthibitisha. Hupotezi chochote.
+  Ukisubiri, wahudumu wa kanisa lako wanaona jina lako ili waweze kukuthibitisha.
+- **Nani anaona:** wewe. Viongozi wa kanisa lako wanaona idadi ya waliokuja. Wanaona jina lako tu ukiwasha "Onyesha mahudhurio
+  yangu kwa viongozi". Ukizima, jina lako hufichwa mara moja.
+- **Chini ya miaka 18:** ni mzazi au mlezi aliyeidhinisha akaunti tu anayeweza kukubali. Mzazi au kijana anaweza kuzima.
+- **Ukibadili mawazo:** zima kwenye Mipangilio wakati wowote. Ni bure na huhitaji kutoa sababu. Unaweza kufuta rekodi moja au
+  zote kwenye "Mahudhurio yangu".
+- **Muda:** miezi 24, au hadi uifute au ufute akaunti yako.
+- **Tusichofanya kamwe:** kutumia mahudhurio kwa matangazo ya biashara, kuyauza, au kuyapa kampuni nyingine kwa matumizi yake.

@@ -7,6 +7,7 @@ export const RETENTION = {
   endedSessionDays: 30,
   loginEventMonths: 12,
   usedInviteDays: 30,
+  attendanceMonths: 24, // who came to which service; the totals per service are not kept after this either
 } as const;
 
 export interface CleanupResult {
@@ -17,6 +18,7 @@ export interface CleanupResult {
   sessions: number;
   loginEvents: number;
   invites: number;
+  attendance: number;
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000);
@@ -74,6 +76,10 @@ export async function runCleanup(db: Knex): Promise<CleanupResult> {
     .andWhere('created_at', '<', daysAgo(RETENTION.usedInviteDays))
     .del();
 
+  const attendanceCutoff = new Date();
+  attendanceCutoff.setUTCMonth(attendanceCutoff.getUTCMonth() - RETENTION.attendanceMonths);
+  const attendance = await db('attendance').where('created_at', '<', attendanceCutoff).del();
+
   return {
     deletedAccounts: a.done,
     unfinishedAccounts: b.done,
@@ -82,5 +88,6 @@ export async function runCleanup(db: Knex): Promise<CleanupResult> {
     sessions,
     loginEvents,
     invites,
+    attendance,
   };
 }

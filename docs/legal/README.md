@@ -13,3 +13,4 @@ Set them in `backend/.env`: `POLICY_VERSION` and `POLICY_EFFECTIVE_DATE`.
 | --- | --- | --- |
 | 1.0.0 | 2026-12-18 | First Terms and Privacy Policy. Consents saved before 2026-12-21 show this as `2026-12-18`. |
 | 1.1.0 | 2026-12-21 | Photos, video and audio in posts; hashtags and mentions; files stored in Cloudflare R2. See terms.md and privacy.md. |
+| 1.2.0 | 2026-12-22 | Church attendance: location read once at check-in and not saved, parent's yes for under-18s, records kept 24 months. See terms.md and privacy.md. |

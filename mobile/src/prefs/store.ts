@@ -8,10 +8,9 @@ export type Prefs = {
   notifChurch: boolean;
   notifSermons: boolean;
   notifPrayer: boolean;
-  autoAttendance: boolean; // GPS attendance is not built yet. Off until the person turns it on.
-  showAttendance: boolean; // show my attendance to my church's leaders. Off until the person turns it on.
+  gpsCheckIn: boolean; // offer check-in by location. On, but nothing is read or saved before the person agrees to the notice.
 };
-export const DEFAULT_PREFS: Prefs = { theme: 'system', notifChurch: true, notifSermons: true, notifPrayer: true, autoAttendance: false, showAttendance: false };
+export const DEFAULT_PREFS: Prefs = { theme: 'system', notifChurch: true, notifSermons: true, notifPrayer: true, gpsCheckIn: true };
 
 const KEY = 'fukweni.prefs.v1';
 let cache: Prefs = { ...DEFAULT_PREFS };

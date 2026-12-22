@@ -53,8 +53,8 @@ const schema = z
     // Terms and Privacy version, like software: MAJOR.MINOR.PATCH. Raise MAJOR or MINOR when the meaning changes,
     // PATCH for typo fixes. The date the text takes effect is kept separately.
     // An old .env may still hold a date here (the old format): use the current version instead of refusing to start.
-    POLICY_VERSION: z.preprocess((v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? undefined : v), z.string().regex(/^\d+\.\d+\.\d+$/, 'POLICY_VERSION must look like 1.1.0').default('1.1.0')),
-    POLICY_EFFECTIVE_DATE: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'POLICY_EFFECTIVE_DATE must look like 2026-12-21').default('2026-12-21'),
+    POLICY_VERSION: z.preprocess((v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? undefined : v), z.string().regex(/^\d+\.\d+\.\d+$/, 'POLICY_VERSION must look like 1.2.0').default('1.2.0')),
+    POLICY_EFFECTIVE_DATE: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'POLICY_EFFECTIVE_DATE must look like 2026-12-22').default('2026-12-22'),
     // Links in SMS and the admin app. Production: https://app.fukweni.com and https://admin.fukweni.com
     WEB_ORIGIN: z.string().default('http://localhost:3202'),
     ADMIN_ORIGIN: z.string().default('http://localhost:3200'),

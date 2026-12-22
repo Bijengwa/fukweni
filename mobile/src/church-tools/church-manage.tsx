@@ -2,6 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 
+import type { ScheduleItem } from '@/attendance/api';
+import { ServiceControl } from '@/attendance/service-control';
 import { api, errorText } from '@/auth/api';
 import { useT } from '@/auth/i18n';
 import { Group } from '@/profile/parts';
@@ -20,6 +22,7 @@ export function ChurchManage() {
   const L = (en: string, sw: string) => (lang === 'sw' ? sw : en);
   const [perms, setPerms] = useState<string[] | null>(null);
   const [name, setName] = useState('');
+  const [schedule, setSchedule] = useState<ScheduleItem[]>([]);
   const [over, setOver] = useState<Overview | null>(null);
   const [pending, setPending] = useState<Member[]>([]);
   const [mode, setMode] = useState<Mode>(null);
@@ -30,8 +33,9 @@ export function ChurchManage() {
     try {
       const a = await api<{ permissions: string[] }>(`/v1/churches/${id}/my-access`);
       setPerms(a.permissions);
-      const c = await api<{ church: { name: string } }>(`/v1/churches/${id}`, { auth: false });
+      const c = await api<{ church: { name: string; schedule: ScheduleItem[] } }>(`/v1/churches/${id}`, { auth: false });
       setName(c.church.name);
+      setSchedule(c.church.schedule);
       if (a.permissions.includes('reports.view')) setOver(await api<Overview>(`/v1/churches/${id}/overview`));
       if (a.permissions.includes('members.view')) setPending((await api<{ members: Member[] }>(`/v1/churches/${id}/members?status=pending`)).members);
     } catch (err) {
@@ -86,6 +90,8 @@ export function ChurchManage() {
       ) : null}
       {note ? <Text style={{ color: t.good, fontSize: 13 }}>{note}</Text> : null}
       {error ? <Text accessibilityRole="alert" style={{ color: t.danger, fontSize: 13 }}>{error}</Text> : null}
+
+      {can('services.run') || can('attendance.record') || can('reports.view') ? <ServiceControl churchId={id!} schedule={schedule} /> : null}
 
       {actions.some((a) => can(a[2])) ? (
         <>

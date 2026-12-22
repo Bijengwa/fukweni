@@ -1,7 +1,7 @@
 # Fukweni Terms: posts, media, hashtags and mentions
 
 The full Terms are published at https://fukweni.com/terms. The app links there. This file is the source text for the
-sections below. Copy them into the live page when this feature ships. Version 1.1.0, effective 2026-12-21.
+sections below. Copy them into the live page when this feature ships. Version 1.2.0, effective 2026-12-22.
 
 ## Posting photos, videos and audio (English)
 
@@ -27,6 +27,16 @@ sections below. Copy them into the live page when this feature ships. Version 1.
   even if you type their username. The same applies between people who have blocked each other.
 - Do not use mentions or hashtags to harass, spam or mislead people.
 
+## Church attendance (English)
+
+- Checking in is your choice. Using Fukweni or belonging to a church on Fukweni never depends on it.
+- Check in only for yourself, and only when you are at the service. Do not use a made-up location.
+- You can check in without location. An usher then confirms you.
+- A person under 18 can check in only after their parent or guardian says yes.
+- Church leaders and ushers may use attendance only to care for their members and plan services. They must not publish it,
+  shame anyone with it, or give it to others.
+
+
 ## Kuweka picha, video na sauti (Kiswahili)
 
 - Ni watu wenye umri wa miaka 18 na zaidi tu wanaoweza kuchapisha. Walio chini ya miaka 18 wanaweza kusoma, kusema Amina na kutoa maoni.
@@ -49,3 +59,12 @@ sections below. Copy them into the live page when this feature ships. Version 1.
 - Ni akaunti za watu wazima zilizo hai tu zinazoweza kutajwa. Mtu aliye chini ya miaka 18 hapendekezwi, haunganishwi wala
   hajulishwi, hata ukiandika jina lake. Vivyo hivyo kwa watu waliozuiana.
 - Usitumie kutaja watu au hashtag kusumbua, kutuma ujumbe taka au kudanganya watu.
+
+## Mahudhurio ya kanisani (Kiswahili)
+
+- Kujiandikisha ni hiari yako. Kutumia Fukweni au kuwa mshirika wa kanisa kwenye Fukweni hakutegemei jambo hili.
+- Jiandikishe wewe mwenyewe tu, na ukiwa ibadani tu. Usitumie mahali pa uongo.
+- Unaweza kujiandikisha bila mahali ulipo. Mhudumu atakuthibitisha.
+- Mtu aliye chini ya miaka 18 anaweza kujiandikisha baada tu ya mzazi au mlezi wake kukubali.
+- Viongozi na wahudumu wa kanisa watumie mahudhurio kuwatunza washirika na kupanga ibada tu. Hawaruhusiwi kuyatangaza,
+  kumwaibisha mtu, wala kuwapa wengine.

@@ -13,7 +13,7 @@ const VERSE = z.string().regex(/^[A-Z0-9]{3}\.\d{1,3}\.\d{1,3}(-[A-Z0-9]{3}\.\d{
 const CHURCH_KINDS = ['text', 'announcement', 'event', 'celebration', 'condolence', 'devotion'] as const;
 // Only YouTube links for sermon video for now. Uploading files stays off until the malware check is built.
 const YOUTUBE = /^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|live\/|embed\/)|youtu\.be\/)[\w-]{6,}([&?][\w=&%.-]*)?$/;
-const SHOWN = ['members.manage', 'members.view', 'post.as_unit', 'sermons.publish', 'events.manage', 'reports.view'];
+const SHOWN = ['members.manage', 'members.view', 'post.as_unit', 'sermons.publish', 'events.manage', 'reports.view', 'services.run', 'attendance.record'];
 
 /** Tools for church leaders. Every route checks the person's office on THIS church, so a leader of one church can do nothing at another. */
 export function churchToolsRoutes(deps: Deps): Router {
